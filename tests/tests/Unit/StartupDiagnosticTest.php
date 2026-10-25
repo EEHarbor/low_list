@@ -33,16 +33,20 @@ class StartupDiagnosticTest extends TestCase
         try {
             file_put_contents($fixture, '<?php ' . $fault . " file_put_contents(\$argv[1], 'continued');");
             $load = 'require ' . var_export($fixture, true) . ';';
+            $boot = 'fwrite(STDERR, "LOW_LIST_BOOT " . json_encode(array("pid" => getmypid(), "binary" => PHP_BINARY, '
+                . '"php" => PHP_VERSION, "reporting" => error_reporting(), "display_errors" => ini_get("display_errors"), '
+                . '"display_startup_errors" => ini_get("display_startup_errors"))) . "\\n");';
+            $prefix = substr_replace($prefix, "\n" . $boot . "\n", strpos($prefix, '<?php') + 5, 0);
             file_put_contents($guarded, $prefix . $load);
             file_put_contents($unguarded, $prefix . 'restore_error_handler(); ' . $load);
-            list($status, $output, $errors) = $this->probe(array($marker), 10.0, $guarded);
+            list($status, $output, $errors) = $this->probeControl(array($marker), 10.0, $guarded);
             $this->assertSame(255, $status, $errors);
             $this->assertSame('', $output);
             $this->assertStringContainsString('Uncaught ErrorException:', $errors);
             $this->assertStringContainsString($diagnostic === 'warning' ? 'fopen(' : 'suppressed startup deprecation', $errors);
             $this->assertFileDoesNotExist($marker);
 
-            list($status, $output, $errors) = $this->probe(array($marker), 10.0, $unguarded);
+            list($status, $output, $errors) = $this->probeControl(array($marker), 10.0, $unguarded);
             $this->assertSame(0, $status, $errors);
             $this->assertSame('', $output);
             $this->assertStringNotContainsString('ErrorException', $errors);

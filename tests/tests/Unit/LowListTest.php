@@ -2,8 +2,48 @@
 
 namespace LowListTests;
 
+final class StringableListParameter
+{
+    public static $calls = array();
+    private $name;
+    private $value;
+    private $error;
+
+    /**
+     * Retain a native conversion result and optional exception identity.
+     *
+     * @param string $name
+     * @param string $value
+     * @param \Throwable|null $error
+     * @return void
+     */
+    public function __construct($name, $value, $error = null)
+    {
+        $this->name = $name;
+        $this->value = $value;
+        $this->error = $error;
+    }
+
+    /**
+     * Record exactly when the native string boundary invokes the value.
+     *
+     * @return string
+     * @throws \Throwable When the owned conversion is configured to fail.
+     */
+    public function __toString(): string
+    {
+        self::$calls[] = $this->name;
+        if ($this->error !== null) {
+            throw $this->error;
+        }
+        return $this->value;
+    }
+}
+
 class LowListTest extends TestCase
 {
+    use NativeProbe;
+
     /**
      * Preserve ordering, delimiters, variable names and renderer arguments.
      *
@@ -96,14 +136,15 @@ class LowListTest extends TestCase
     }
 
     /**
-     * Reject structured items through the native string boundary.
+     * Reject structured items before invoking the native string boundary.
      *
      * @return void
      */
     public function testStructuredItemsAreRejected(): void
     {
-        ee()->TMPL->tagparams['items'] = array('not', 'a', 'string');
-        $this->expectException(PHP_VERSION_ID >= 80000 ? \TypeError::class : \ErrorException::class);
+        ee()->TMPL->tagparams = array('items' => array('not', 'a', 'string'));
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Low List items must be a string-compatible value.');
         new \Low_list();
     }
 
@@ -121,15 +162,85 @@ class LowListTest extends TestCase
     }
 
     /**
-     * Reject an empty delimiter through the runtime's native validation boundary.
+     * Reject an empty delimiter through explicit source validation.
      *
      * @return void
      */
     public function testEmptySeparatorIsRejected(): void
     {
         ee()->TMPL->tagparams = array('items' => 'a|b', 'sep' => '');
-        $this->expectException(PHP_VERSION_ID >= 80000 ? \ValueError::class : \ErrorException::class);
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Low List separator must be a nonempty string-compatible value.');
         new \Low_list();
+    }
+
+    /**
+     * Preserve single native separator-then-items conversion for template objects.
+     *
+     * @return void
+     */
+    public function testStringableParametersPreserveNativeConversionOrder(): void
+    {
+        StringableListParameter::$calls = array();
+        ee()->TMPL->tagparams = array('items' => new StringableListParameter('items', ' a | b '),
+            'sep' => new StringableListParameter('separator', '|'));
+        try {
+            $plugin = new \Low_list();
+            $plugin->each();
+            $this->assertSame(array(array('key' => 'a', 'val' => 'a'), array('key' => 'b', 'val' => 'b')),
+                ee()->TMPL->parsed[0][1]);
+            $this->assertSame(array('separator', 'items'), StringableListParameter::$calls);
+        } finally {
+            StringableListParameter::$calls = array();
+        }
+    }
+
+    /**
+     * Preserve native conversion exceptions without retrying either object.
+     *
+     * @return void
+     */
+    public function testStringableConversionExceptionsRetainIdentity(): void
+    {
+        foreach (array('separator', 'items') as $failing) {
+            StringableListParameter::$calls = array();
+            $error = new \RuntimeException('owned ' . $failing . ' conversion');
+            ee()->TMPL->tagparams = array(
+                'items' => new StringableListParameter('items', 'a|b', $failing === 'items' ? $error : null),
+                'sep' => new StringableListParameter('separator', '|', $failing === 'separator' ? $error : null),
+            );
+            try {
+                new \Low_list();
+                $this->fail('The native conversion exception was lost.');
+            } catch (\RuntimeException $actual) {
+                $this->assertSame($error, $actual);
+                $this->assertSame($failing === 'separator' ? array('separator') : array('separator', 'items'),
+                    StringableListParameter::$calls);
+            } finally {
+                StringableListParameter::$calls = array();
+            }
+        }
+    }
+
+    /**
+     * Reject a converted empty separator before converting the item value.
+     *
+     * @return void
+     */
+    public function testStringableEmptySeparatorIsRejectedCleanly(): void
+    {
+        StringableListParameter::$calls = array();
+        ee()->TMPL->tagparams = array('items' => new StringableListParameter('items', 'a|b'),
+            'sep' => new StringableListParameter('separator', ''));
+        try {
+            new \Low_list();
+            $this->fail('A converted empty separator must be rejected.');
+        } catch (\InvalidArgumentException $error) {
+            $this->assertSame('Low List separator must be a nonempty string-compatible value.', $error->getMessage());
+            $this->assertSame(array('separator'), StringableListParameter::$calls);
+        } finally {
+            StringableListParameter::$calls = array();
+        }
     }
 
     /**

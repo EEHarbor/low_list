@@ -6,6 +6,8 @@ use LowList\FluxCapacitor\Base\Mcp;
 
 class McpWriteTest extends TestCase
 {
+    use NativeProbe;
+
     /**
      * Redirect the default control-panel route to its real license URL.
      *
@@ -164,11 +166,12 @@ class McpWriteTest extends TestCase
         $mcp = $this->controller();
         ee()->input->postValues['license_key'] = array('not-a-scalar');
         try {
-            $this->expectException(PHP_VERSION_ID >= 80000 ? \TypeError::class : \ErrorException::class);
             $mcp->save_license();
-        } finally {
-            $this->assertSame(array(), $this->writes());
+            $this->fail('A structured license key reached storage.');
+        } catch (\InvalidArgumentException $error) {
+            $this->assertSame('License key must be a scalar value.', $error->getMessage());
         }
+        $this->assertSame(array(), $this->writes());
     }
 
     /**

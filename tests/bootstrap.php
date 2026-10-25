@@ -5,6 +5,9 @@ set_error_handler(static function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 }, E_ALL);
 
+require_once __DIR__ . '/strict.php';
+LowListDiagnostics::install();
+
 require_once __DIR__ . '/Support/Environment.php';
 require_once __DIR__ . '/Support/Url.php';
 require_once __DIR__ . '/Support/Collaborators.php';

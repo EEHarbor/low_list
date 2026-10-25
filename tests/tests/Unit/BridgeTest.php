@@ -223,6 +223,35 @@ class BridgeTest extends TestCase
     }
 
     /**
+     * Use the same header for mapped root routes and zero-valued page titles.
+     *
+     * @dataProvider modernBridgeClasses
+     * @param string $class
+     * @return void
+     */
+    public function testModernRootAliasesAndZeroTitles($class): void
+    {
+        foreach (array('detail', 'low_list') as $segment) {
+            foreach (array('Home', '0') as $title) {
+                $bridge = new $class(array('module' => 'low_list', 'module_name' => 'Low List'));
+                ee()->services['CP/URL'] = new Url();
+                ee()->services['CP/Sidebar'] = new Sidebar();
+                ee()->uri = new Uri();
+                ee()->uri->path = 'cp/addons/settings/low_list/' . $segment;
+                ee()->view = (object) array('cp_page_title' => 'Before');
+                ee()->cp = new ControlPanel();
+                $bridge->getNav(array('/' => $title), array(), array('detail' => '/'));
+
+                $this->assertCount(1, ee()->services['CP/Sidebar']->headers);
+                $header = ee()->services['CP/Sidebar']->headers[0];
+                $this->assertStringContainsString('active', $header->class);
+                $this->assertSame($title, ee()->view->cp_page_title);
+                $this->assertCount(1, ee()->cp->breadcrumbs);
+            }
+        }
+    }
+
+    /**
      * Enumerate every version-specific concrete bridge, including inherited EE6.
      *
      * @return array

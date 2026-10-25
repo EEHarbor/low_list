@@ -10,4 +10,5 @@ if [[ "$actual" != "$expected" ]]; then
   exit 1
 fi
 cd "$repo_root"
-exec "$php_bin" -d error_reporting=-1 -d display_errors=stderr "$script_dir/phpunit-9.phar" "$@"
+export PHP_BINARY="$php_bin"
+exec python3 -E -B "$script_dir/check.py" "$@"

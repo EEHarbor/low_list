@@ -9,6 +9,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     private $includePath;
     private $workingDirectory;
     private $encryptionLog;
+    private $diagnosticCount;
 
     /**
      * Install strict diagnostics, including errors hidden with @.
@@ -23,9 +24,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         $GLOBALS['low_list_encryptions'] = array();
         $GLOBALS['low_list_ee'] = new Environment();
         $GLOBALS['low_list_helpers'] = array();
-        set_error_handler(static function ($severity, $message, $file, $line) {
-            throw new \ErrorException($message, 0, $severity, $file, $line);
-        }, E_ALL);
+        $this->diagnosticCount = \LowListDiagnostics::count();
+        \LowListDiagnostics::install();
         StaticCache::clear();
     }
 
@@ -47,6 +47,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
             unset($GLOBALS['low_list_encryptions']);
         }
         unset($GLOBALS['low_list_ee'], $GLOBALS['low_list_helpers']);
+        if ($this->diagnosticCount !== \LowListDiagnostics::count()) {
+            $this->fail('Unexpected PHP diagnostics were caught during this test.');
+        }
     }
 
     /**

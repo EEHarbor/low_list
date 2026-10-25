@@ -14,6 +14,7 @@ class BridgeNavigationTest extends TestCase
         $requests = array(
             'root' => array('low_list', 0, 1, false),
             'index' => array('low_list/index', 0, 2, false),
+            'root alias' => array('low_list/detail', 0, 1, false, array('detail' => 'index')),
             'history' => array('low_list/history', 1, 2, false, array(), array('history' => array('create' => 'Create', 'import' => 'Import'))),
             'unmatched' => array('low_list/missing', null, 0, false),
             'empty' => array('low_list/missing', null, 0, true),

@@ -4,6 +4,8 @@ namespace LowListTests;
 
 class FieldtypeContractTest extends TestCase
 {
+    use NativeProbe;
+
     /**
      * Mirror native singleton reinitialization without carrying an old content ID.
      *
@@ -104,12 +106,19 @@ class FieldtypeContractTest extends TestCase
      */
     public function testNativeNullIndexBoundary(): void
     {
-        $input = new Input();
+        list($status, $output, $errors) = $this->probeControl(array('contract-negative', 'null-index'));
+        $result = json_decode($output, true);
         if (PHP_VERSION_ID >= 80500) {
-            $this->expectException(\ErrorException::class);
-            $this->expectExceptionMessage('Using null as an array offset is deprecated');
+            $this->assertNotSame(0, $status);
+            $this->assertSame(\ErrorException::class, $result['class']);
+            $this->assertStringContainsString('Using null as an array offset is deprecated', $result['message']);
+            $this->assertStringContainsString('LOW_LIST_DIAGNOSTIC ', $errors);
+
+            return;
         }
-        $this->assertFalse($input->post(null));
+        $this->assertSame(0, $status, $errors);
+        $this->assertSame('', $errors);
+        $this->assertFalse($result['value']);
     }
 
     /**

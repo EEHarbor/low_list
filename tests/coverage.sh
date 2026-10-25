@@ -8,8 +8,8 @@ reports="$(mktemp -d "${TMPDIR:-/tmp}/low-list-coverage.XXXXXX")"
 cd "$repo_root"
 tests/.phpunit/install.sh
 set +e
-LOW_LIST_XDEBUG_EXTENSION="$extension" LOW_LIST_COVERAGE_DIRECTORY="$reports" LOW_LIST_COVERAGE_FILE="$reports/xdebug.json" XDEBUG_MODE=coverage "$php_bin" \
-  -d "zend_extension=$extension" -d error_reporting=-1 -d display_errors=stderr \
+LOW_LIST_COMPAT_RUN="$reports" LOW_LIST_XDEBUG_EXTENSION="$extension" LOW_LIST_COVERAGE_DIRECTORY="$reports" LOW_LIST_COVERAGE_FILE="$reports/xdebug.json" XDEBUG_MODE=coverage "$php_bin" \
+  -d "zend_extension=$extension" -d error_reporting=-1 -d display_errors=stderr -d display_startup_errors=1 \
   -d "auto_prepend_file=$repo_root/tests/coverage-prepend.php" \
   tests/.phpunit/phpunit-9.phar -c phpunit.xml --log-junit "$reports/junit.xml" > "$reports/phpunit.txt" 2>&1
 result=$?

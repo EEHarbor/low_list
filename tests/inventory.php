@@ -70,7 +70,7 @@ function sourceInventory()
         $result[$path] = array('sha256' => hash('sha256', $source), 'bytes' => strlen($source), 'functions' => $functions);
     }
 
-    return array('baseline' => '86e4da6b2e585467b9c068e55f0190e69107fe4f', 'archive_sha256' => hash_file('sha256', $root . '/low_list/low_list.phar'), 'files' => $result);
+    return array('baseline' => 'dc80121cf9b0671b96c426802ae9fe171571ea36', 'archive_sha256' => hash_file('sha256', $root . '/low_list/low_list.phar'), 'files' => $result);
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {

@@ -4,6 +4,8 @@ namespace LowListTests;
 
 class FileHelperContractTest extends TestCase
 {
+    use NativeProbe;
+
     /**
      * Match EE's missing-file return and binary/truncate/append write behavior.
      *
@@ -29,11 +31,12 @@ class FileHelperContractTest extends TestCase
      */
     public function testReadDirectoryReachesNativeDiagnostic(): void
     {
-        mkdir(PATH_CACHE, DIR_WRITE_MODE);
-        $this->expectException(\ErrorException::class);
-        $this->expectExceptionMessage('file_get_contents');
-
-        read_file(PATH_CACHE);
+        list($status, $output, $errors) = $this->probeControl(array('contract-negative', 'read-directory'));
+        $result = json_decode($output, true);
+        $this->assertNotSame(0, $status);
+        $this->assertSame(\ErrorException::class, $result['class']);
+        $this->assertStringContainsString('file_get_contents', $result['message']);
+        $this->assertStringContainsString('LOW_LIST_DIAGNOSTIC ', $errors);
     }
 
     /**
@@ -43,10 +46,11 @@ class FileHelperContractTest extends TestCase
      */
     public function testWriteDirectoryReachesNativeDiagnostic(): void
     {
-        mkdir(PATH_CACHE, DIR_WRITE_MODE);
-        $this->expectException(\ErrorException::class);
-        $this->expectExceptionMessage('fopen');
-
-        write_file(PATH_CACHE, 'data');
+        list($status, $output, $errors) = $this->probeControl(array('contract-negative', 'write-directory'));
+        $result = json_decode($output, true);
+        $this->assertNotSame(0, $status);
+        $this->assertSame(\ErrorException::class, $result['class']);
+        $this->assertStringContainsString('fopen', $result['message']);
+        $this->assertStringContainsString('LOW_LIST_DIAGNOSTIC ', $errors);
     }
 }

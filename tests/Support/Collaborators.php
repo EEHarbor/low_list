@@ -187,13 +187,22 @@ class Cache
     }
 
     /**
-     * Remove a persistent cache value.
+     * Remove a persistent cache entry or a trailing-slash namespace.
      *
      * @param string $key
      * @return bool
      */
     public function delete($key)
     {
+        if (substr($key, -1) === '/') {
+            foreach (array_keys($this->values) as $stored) {
+                if (strpos($stored, $key) === 0) {
+                    unset($this->values[$stored]);
+                }
+            }
+
+            return true;
+        }
         unset($this->values[$key]);
 
         return true;
