@@ -78,6 +78,7 @@ class LowListTest extends TestCase
         $three = PHP_VERSION_ID >= 80300 ? '3' : 3;
 
         return array(
+            'null separator uses native template default' => array(array('items' => 'first|second', 'sep' => null), array(array('key' => 'first', 'val' => 'first'), array('key' => 'second', 'val' => 'second'))),
             'defaults retain empty item' => array(array(), array(array('key' => '', 'val' => ''))),
             'trim items preserve key value whitespace' => array(array('items' => ' a | b:c | :d | e: | f:g:h '), array(
                 array('key' => 'a', 'val' => 'a'), array('key' => 'b', 'val' => 'c'),
@@ -196,6 +197,25 @@ class LowListTest extends TestCase
     }
 
     /**
+     * Keep a consumed separator alive while items and public rows are rendered.
+     *
+     * @return void
+     */
+    public function testSeparatorOwnershipSurvivesCallerReferenceRelease(): void
+    {
+        $state = (object) array('alive' => true, 'events' => array());
+        ee()->TMPL->tagparams = array('sep' => new RetainedListSeparator($state),
+            'items' => new SeparatorAwareListItems($state));
+        ee()->TMPL->tagdata = '{val}|';
+        $plugin = new \Low_list();
+        $this->assertSame('first|second|', $plugin->each());
+        $this->assertSame(array('separator', 'items'), $state->events);
+        unset($plugin);
+        $this->assertSame(array('separator', 'items', 'released'), $state->events);
+        $this->assertFalse($state->alive);
+    }
+
+    /**
      * Preserve native conversion exceptions without retrying either object.
      *
      * @return void
@@ -223,24 +243,19 @@ class LowListTest extends TestCase
     }
 
     /**
-     * Reject a converted empty separator before converting the item value.
+     * Convert supported separators inside the original native explode frame.
      *
      * @return void
      */
-    public function testStringableEmptySeparatorIsRejectedCleanly(): void
+    public function testStringableSeparatorUsesNativeExplodeFrame(): void
     {
-        StringableListParameter::$calls = array();
-        ee()->TMPL->tagparams = array('items' => new StringableListParameter('items', 'a|b'),
-            'sep' => new StringableListParameter('separator', ''));
-        try {
-            new \Low_list();
-            $this->fail('A converted empty separator must be rejected.');
-        } catch (\InvalidArgumentException $error) {
-            $this->assertSame('Low List separator must be a nonempty string-compatible value.', $error->getMessage());
-            $this->assertSame(array('separator'), StringableListParameter::$calls);
-        } finally {
-            StringableListParameter::$calls = array();
-        }
+        $state = (object) array('frames' => array());
+        ee()->TMPL->tagparams = array('items' => 'first|second',
+            'sep' => new NativeFrameListSeparator($state));
+        (new \Low_list())->each();
+        $this->assertSame(array(array('key' => 'first', 'val' => 'first'), array('key' => 'second', 'val' => 'second')),
+            ee()->TMPL->parsed[0][1]);
+        $this->assertSame(array('explode'), $state->frames);
     }
 
     /**
@@ -261,5 +276,108 @@ class LowListTest extends TestCase
         $this->assertSame(array('key' => 'first', 'val' => 'first'), $rows[0]);
         $this->assertSame(array('key' => '1.5', 'val' => '1.5'), $rows[1]);
         $this->assertSame(array('key' => 'last', 'val' => 'last'), $rows[1023]);
+    }
+}
+
+/**
+ * Observe the lifetime of the original template separator, without holding it.
+ */
+final class RetainedListSeparator
+{
+    private $state;
+
+    /**
+     * Bind observations to the caller's independent state object.
+     *
+     * @param object $state Lifetime and conversion observations.
+     * @return void
+     */
+    public function __construct($state)
+    {
+        $this->state = $state;
+    }
+
+    /**
+     * Release the caller's reference while returning a valid delimiter once.
+     *
+     * @return string Native-compatible separator.
+     */
+    public function __toString(): string
+    {
+        $this->state->events[] = 'separator';
+        unset(ee()->TMPL->tagparams['sep']);
+
+        return '|';
+    }
+
+    /**
+     * Expose whether the public plugin still owns its original argument.
+     *
+     * @return void
+     */
+    public function __destruct()
+    {
+        $this->state->events[] = 'released';
+        $this->state->alive = false;
+    }
+}
+
+final class SeparatorAwareListItems
+{
+    private $state;
+
+    /**
+     * Keep only observations, never a separator reference.
+     *
+     * @param object $state Lifetime and conversion observations.
+     * @return void
+     */
+    public function __construct($state)
+    {
+        $this->state = $state;
+    }
+
+    /**
+     * Return the supported item text according to the actual argument lifetime.
+     *
+     * @return string Delimited public template items.
+     */
+    public function __toString(): string
+    {
+        $this->state->events[] = 'items';
+
+        return $this->state->alive ? 'first|second' : 'changed';
+    }
+}
+
+/**
+ * Return a valid delimiter from PHP's native conversion frame.
+ */
+final class NativeFrameListSeparator
+{
+    private $state;
+
+    /**
+     * Keep frame observations without changing the template operands.
+     *
+     * @param object $state Shared observations.
+     * @return void
+     */
+    public function __construct($state)
+    {
+        $this->state = $state;
+    }
+
+    /**
+     * Select the native delimiter while recording its immediate caller.
+     *
+     * @return string Supported separator.
+     */
+    public function __toString(): string
+    {
+        $frames = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
+        $caller = $frames[1]['function'];
+        $this->state->frames[] = $caller;
+        return $caller === 'explode' ? '|' : '~';
     }
 }

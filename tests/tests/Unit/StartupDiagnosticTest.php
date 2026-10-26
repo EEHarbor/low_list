@@ -35,7 +35,8 @@ class StartupDiagnosticTest extends TestCase
             $load = 'require ' . var_export($fixture, true) . ';';
             $boot = 'fwrite(STDERR, "LOW_LIST_BOOT " . json_encode(array("pid" => getmypid(), "binary" => PHP_BINARY, '
                 . '"php" => PHP_VERSION, "reporting" => error_reporting(), "display_errors" => ini_get("display_errors"), '
-                . '"display_startup_errors" => ini_get("display_startup_errors"))) . "\\n");';
+                . '"display_startup_errors" => ini_get("display_startup_errors"), '
+                . '"log_errors" => ini_get("log_errors"), "error_log" => ini_get("error_log"))) . "\\n");';
             $prefix = substr_replace($prefix, "\n" . $boot . "\n", strpos($prefix, '<?php') + 5, 0);
             file_put_contents($guarded, $prefix . $load);
             file_put_contents($unguarded, $prefix . 'restore_error_handler(); ' . $load);

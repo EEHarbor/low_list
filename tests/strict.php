@@ -24,7 +24,14 @@ final class LowListDiagnostics
             'file_base64' => base64_encode($file), 'line' => $line);
         self::$events[] = $record;
         $payload = "\nLOW_LIST_DIAGNOSTIC " . json_encode($record, JSON_THROW_ON_ERROR) . "\n";
-        if (fwrite(STDERR, $payload) !== strlen($payload) || !fflush(STDERR)) {
+        try {
+            $emitted = is_resource(STDERR) && fwrite(STDERR, $payload) === strlen($payload) && fflush(STDERR);
+        } catch (Throwable $failure) {
+            $emitted = false;
+        }
+        if (!$emitted) {
+            // The checked owner also rejects this private engine log after shutdown.
+            error_log($payload);
             exit(70);
         }
         throw new ErrorException($message, 0, $severity, $file, $line);
@@ -135,13 +142,26 @@ final class LowListDiagnostics
     }
 }
 
+$lowListEngine = getenv('LOW_LIST_ENGINE_LOG');
+$lowListCaptureRoot = getenv('LOW_LIST_COMPAT_RUN');
+$lowListEngineStat = $lowListEngine && file_exists($lowListEngine) ? lstat($lowListEngine) : false;
+if (!$lowListEngine || !$lowListCaptureRoot || dirname($lowListEngine) !== $lowListCaptureRoot
+    || realpath($lowListCaptureRoot) !== $lowListCaptureRoot || !$lowListEngineStat
+    || ($lowListEngineStat['mode'] & 0177777) !== 0100600 || $lowListEngineStat['nlink'] !== 1
+    || $lowListEngineStat['uid'] !== posix_geteuid() || ini_get('log_errors') !== '1'
+    || ini_get('error_log') !== $lowListEngine) {
+    fwrite(STDERR, "LOW_LIST_ENGINE_CONFIGURATION_REFUSED\n");
+    exit(70);
+}
+
 $lowListBoot = array('pid' => getmypid(), 'binary' => PHP_BINARY, 'php' => PHP_VERSION,
     'reporting' => error_reporting(), 'display_errors' => ini_get('display_errors'),
-    'display_startup_errors' => ini_get('display_startup_errors'));
+    'display_startup_errors' => ini_get('display_startup_errors'),
+    'log_errors' => ini_get('log_errors'), 'error_log' => ini_get('error_log'));
 $lowListBootPayload = "LOW_LIST_BOOT " . json_encode($lowListBoot, JSON_THROW_ON_ERROR) . "\n";
 if (fwrite(STDERR, $lowListBootPayload) !== strlen($lowListBootPayload) || !fflush(STDERR)) {
     exit(70);
 }
-unset($lowListBoot, $lowListBootPayload);
+unset($lowListBoot, $lowListBootPayload, $lowListEngine, $lowListCaptureRoot, $lowListEngineStat);
 register_shutdown_function(array('LowListDiagnostics', 'finish'));
 LowListDiagnostics::install();

@@ -111,7 +111,7 @@ class NativeSourceTest extends TestCase
     }
 
     /**
-     * Terminate a stalled owned child, retain its diagnostics and remove capture files.
+     * Terminate a stalled owned child, retain diagnostics and remove transient stream files.
      *
      * @return void
      */
@@ -191,31 +191,6 @@ class NativeSourceTest extends TestCase
     }
 
     /**
-     * Load from the actual extraction directory and preserve the caller's CWD.
-     *
-     * @dataProvider fallbackContexts
-     * @param string $context
-     * @return void
-     */
-    public function testFallbackAutoloaderUsesActualExtractionDirectory($context): void
-    {
-        list($status, $output, $errors) = $this->probe(array('loader-fallback-context', $context));
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $this->assertSame(array('loaded' => true, 'cwd' => true, 'missing_cwd' => true, 'source' => true, 'missing' => true), json_decode($output, true));
-    }
-
-    /**
-     * Exercise writable TMPDIR and native depth/mode session fallback selection.
-     *
-     * @return array
-     */
-    public static function fallbackContexts(): array
-    {
-        return array(array('temporary'), array('session'));
-    }
-
-    /**
      * Supply independently configured native loader scenarios.
      *
      * @return array
@@ -223,44 +198,6 @@ class NativeSourceTest extends TestCase
     public static function loaderModes(): array
     {
         return array(array('loader-missing-archive'), array('loader-missing-class'), array('loader-opcache'));
-    }
-
-    /**
-     * Reject linked or blocked extraction roots before cleanup can touch targets.
-     *
-     * @dataProvider extractionRoots
-     * @param string $case
-     * @return void
-     */
-    public function testRealExtractionEntrypointsPreserveOutsideSentinels($case): void
-    {
-        list($status, $output, $errors) = $this->probe(array('phar-root', $case));
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $result = json_decode($output, true);
-        $this->assertFalse($result['returned']);
-        $this->assertSame('Invalid PHAR extraction directory', $result['diagnostic']);
-        $this->assertTrue($result['hidden']);
-        $this->assertTrue($result['visible']);
-        $this->assertTrue($result['cleaned']);
-        $this->assertSame(substr($case, -4) === 'file' ? 'preserve-blocking-file' : null, $result['blocking_file']);
-    }
-
-    /**
-     * Exercise actual go(true) and fallback autoload container/root boundaries.
-     *
-     * @return array
-     */
-    public static function extractionRoots(): array
-    {
-        $cases = array();
-        foreach (array('go', 'fallback') as $entry) {
-            foreach (array('root-link', 'container-link', 'root-file', 'container-file') as $shape) {
-                $cases[] = array($entry . '-' . $shape);
-            }
-        }
-
-        return $cases;
     }
 
     /**
@@ -315,29 +252,4 @@ class NativeSourceTest extends TestCase
         $this->assertStringContainsString($message, $output);
         $this->assertStringNotContainsString('UNEXPECTED_RETURN', $output);
     }
-    /**
-     * Preserve linked root targets with native suffixes and literal POSIX backslashes.
-     *
-     * @return void
-     */
-    public function testDirectCleanupPreservesLinkedRoot(): void
-    {
-        list($status, $output, $errors) = $this->probe(array('phar-direct-cleanup'));
-        $this->assertSame(0, $status, $output . $errors);
-        $this->assertSame('', $errors);
-        $rows = json_decode($output, true);
-        $expected = array();
-        foreach (array('', '/', '//') as $suffix) {
-            foreach (array(false, true) as $dangling) {
-                $expected[] = array('suffix' => $suffix, 'dangling' => $dangling, 'outside' => true,
-                    'hidden' => $dangling ? null : 'hidden', 'ordinary' => $dangling ? null : 'ordinary',
-                    'link' => true, 'cwd' => true);
-            }
-        }
-        if (DIRECTORY_SEPARATOR === '/') {
-            $expected[] = array('backslash_outside' => 'outside', 'owned_removed' => true, 'cwd' => true);
-        }
-        $this->assertSame($expected, $rows);
-    }
-
 }

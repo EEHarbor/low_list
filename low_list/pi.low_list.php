@@ -41,7 +41,7 @@ class Low_list extends Pi
     // --------------------------------------------------------------------
 
     /**
-     * Set template parameters and split validated delimited items.
+     * Split validated items without replacing the original template operands.
      *
      * @return void
      * @throws \InvalidArgumentException When items or the delimiter have an unsupported shape.
@@ -57,10 +57,9 @@ class Low_list extends Pi
             && !(is_object($this->_params['items']) && method_exists($this->_params['items'], '__toString'))) {
             throw new \InvalidArgumentException('Low List items must be a string-compatible value.');
         }
-        if (is_object($this->_params['sep']) && method_exists($this->_params['sep'], '__toString')) {
-            $this->_params['sep'] = (string) $this->_params['sep'];
-        }
-        if (!is_scalar($this->_params['sep']) || $this->_params['sep'] === '' || $this->_params['sep'] === false) {
+        if ((!is_scalar($this->_params['sep'])
+                && !(is_object($this->_params['sep']) && method_exists($this->_params['sep'], '__toString')))
+            || $this->_params['sep'] === '' || $this->_params['sep'] === false) {
             throw new \InvalidArgumentException('Low List separator must be a nonempty string-compatible value.');
         }
 

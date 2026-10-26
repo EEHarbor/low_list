@@ -12,8 +12,8 @@ trait NativeProbe
      * @param string|null $entryFile
      * @param array|null $control Explicit ownership of an authored failing support control.
      * @return array
-     * @throws \RuntimeException
-     * @throws NativeProbeTimeout
+     * @throws \RuntimeException When startup, capture ownership or diagnostic evidence is invalid.
+     * @throws NativeProbeTimeout When the owned child exceeds its deadline.
      */
     private function probe(array $arguments, $timeoutSeconds = 10.0, $entryFile = null, $control = null)
     {
@@ -49,6 +49,22 @@ trait NativeProbe
                 $control['files'][$fixture] = hash_file('sha256', $fixture);
             }
         }
+        $captureRoot = \getenv('LOW_LIST_COMPAT_RUN');
+        if (!$captureRoot || \realpath($captureRoot) !== $captureRoot || !\is_dir($captureRoot)) {
+            throw new \RuntimeException('Native engine capture requires the checked private report root.');
+        }
+        $rootStat = \stat($captureRoot);
+        if (($rootStat['mode'] & 0777) !== 0700 || $rootStat['uid'] !== \posix_geteuid()) {
+            throw new \RuntimeException('Native engine capture root permissions differ.');
+        }
+        $enginePath = $captureRoot . '/engine-native-' . \bin2hex(\random_bytes(12)) . '.log';
+        $engineStream = \fopen($enginePath, 'x+b');
+        \chmod($enginePath, 0600);
+        $engineBefore = \fstat($engineStream);
+        $environment['LOW_LIST_ENGINE_LOG'] = $enginePath;
+        // These settings follow all caller options, immediately before the script.
+        \array_splice($command, \count($command) - 1, 0,
+            array('-d', 'log_errors=1', '-d', 'error_log=' . $enginePath));
         $captureIndex = \LowListDiagnostics::planNative(array_merge($command, $arguments),
             array('probe' => $arguments, 'control' => $control));
         $outputPath = null;
@@ -56,6 +72,7 @@ trait NativeProbe
         $process = null;
         $status = null;
         $expired = false;
+        $outputExceeded = false;
         $pid = null;
         try {
             $outputPath = tempnam(PATH_CACHE, 'native-out-');
@@ -70,6 +87,10 @@ trait NativeProbe
                 $pid = $information['pid'];
                 if (!$information['running']) {
                     $status = $information['exitcode'];
+                    break;
+                }
+                if (\fstat($engineStream)['size'] > 16 * 1024 * 1024) {
+                    $outputExceeded = true;
                     break;
                 }
                 if (hrtime(true) >= $deadline) {
@@ -89,6 +110,17 @@ trait NativeProbe
                     $status = $closedStatus;
                 }
             }
+            \clearstatcache(true, $enginePath);
+            $engineAfter = \fstat($engineStream);
+            $engineNamed = \lstat($enginePath);
+            $engineValid = $engineNamed !== false && ($engineNamed['mode'] & 0177777) === 0100600
+                && $engineNamed['uid'] === \posix_geteuid() && $engineNamed['nlink'] === 1
+                && $engineBefore['dev'] === $engineNamed['dev'] && $engineBefore['ino'] === $engineNamed['ino']
+                && $engineAfter['size'] === $engineNamed['size'];
+            \rewind($engineStream);
+            $engineBytes = \stream_get_contents($engineStream);
+            $engineValid = $engineValid && \strlen($engineBytes) === $engineAfter['size'];
+            \fclose($engineStream);
             $output = $outputPath === null ? '' : file_get_contents($outputPath);
             $errors = $errorPath === null ? '' : file_get_contents($errorPath);
             if ($outputPath !== null) {
@@ -105,9 +137,12 @@ trait NativeProbe
             }
         }
         \LowListDiagnostics::captureNative($captureIndex, array('pid' => $pid, 'status' => $status,
-            'expired' => $expired, 'command' => array_merge($command, $arguments),
+            'expired' => $expired, 'output_limit' => $outputExceeded, 'command' => array_merge($command, $arguments),
             'arguments' => $arguments, 'control' => $control, 'control_files_after' => $after,
-            'stdout_base64' => base64_encode($output), 'stderr_base64' => base64_encode($errors)));
+            'stdout_base64' => base64_encode($output), 'stderr_base64' => base64_encode($errors),
+            'engine_log_base64' => \base64_encode($engineBytes), 'engine_log_path' => $enginePath,
+            'engine_log_before' => $engineBefore, 'engine_log_after' => $engineAfter, 'engine_log_named' => $engineNamed,
+            'engine_log_valid' => $engineValid));
         $events = 0;
         $bootCount = 0;
         $cleanErrors = '';
@@ -115,7 +150,8 @@ trait NativeProbe
             if (strpos($line, 'LOW_LIST_BOOT ') === 0) {
                 $boot = json_decode(substr($line, strlen('LOW_LIST_BOOT ')), true, 512, JSON_THROW_ON_ERROR);
                 if ($boot['pid'] !== $pid || $boot['binary'] !== PHP_BINARY || $boot['reporting'] !== -1
-                    || $boot['display_errors'] !== 'stderr' || $boot['display_startup_errors'] !== '1') {
+                    || $boot['display_errors'] !== 'stderr' || $boot['display_startup_errors'] !== '1'
+                    || $boot['log_errors'] !== '1' || $boot['error_log'] !== $enginePath) {
                     throw new \RuntimeException('Native strict startup settings differ.');
                 }
                 $bootCount++;
@@ -131,7 +167,8 @@ trait NativeProbe
                 $cleanErrors .= $line;
             }
         }
-        if ($bootCount !== 1 || ($control === null && ($events || $status !== 0 || $cleanErrors !== ''))) {
+        if ($outputExceeded || !$engineValid || $bootCount !== 1
+            || ($control === null && ($events || $status !== 0 || $cleanErrors !== '' || $engineBytes !== ''))) {
             throw new \RuntimeException('Retained native diagnostics cannot certify a successful exit.');
         }
         $errors = $cleanErrors;

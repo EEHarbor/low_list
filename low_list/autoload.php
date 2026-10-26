@@ -20,13 +20,14 @@ spl_autoload_register(
         // This is the PHAR path for this addon
         $phar_path = PATH_THIRD . 'low_list/low_list.phar';
         $phar_stream_path = 'phar://' . $phar_path;
+        $tmp_phar_path = sys_get_temp_dir() . '/pharextract/low_list';
 
         $namespace = 'LowList';
 
         // Add 'FluxCapacitor' when checking our namespace otherwise we could have
         // a false positive if the class file does not extend anything in FluxCapacitor
         // as the raw namespace would still match.
-        $check_namespace = $namespace . '\FluxCapacitor\\';
+        $check_namespace = $namespace . '\FluxCapacitor';
 
         // If the class name does not start with the check_namespace, it's not from here
         // or it's not extending FluxCapacitor so return early.
@@ -35,7 +36,7 @@ spl_autoload_register(
         }
 
         // Now lets strip out the namespace
-        $class_name = substr($class_name, strlen($namespace));
+        $class_name = str_replace($namespace, '', $class_name);
 
         // Format the class name to filesystem format (\Model\Example\ => Model/Example)
         $class_name = trim($class_name, '\\');
@@ -59,15 +60,10 @@ spl_autoload_register(
                 // normal file. There is code inside the phar that will extract the
                 // files into the server's tmp folder where we can then include the
                 // files we need individually (it'll remove the temp files after).
-                $original_directory = getcwd();
-                try {
-                    include_once $phar_path;
-                } finally {
-                    chdir($original_directory);
-                }
+                include_once $phar_path;
 
                 // Build the path to the file in the temp directory.
-                $class_file_path = \Extract_low_list::$temp;
+                $class_file_path = $tmp_phar_path;
             }
 
             // Add the actual class filename to whatever path we need to use.

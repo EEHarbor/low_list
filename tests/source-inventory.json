@@ -1,6 +1,6 @@
 {
     "baseline": "dc80121cf9b0671b96c426802ae9fe171571ea36",
-    "archive_sha256": "becce5b0d9a8e3243dddb1d8e93152586786020db567fefd711cc15d336293c4",
+    "archive_sha256": "32a3538131e73a067d439d9d078f7b6a6abb5d576a01cbbd60c0deb7ec48144c",
     "files": {
         "low_list/addon.setup.php": {
             "sha256": "c57ca4d0e35c069048132e7bb24790225155edc6ddde20c13fa2d8d5bcb61822",
@@ -8,55 +8,50 @@
             "functions": []
         },
         "low_list/autoload.php": {
-            "sha256": "a3c96d3cf71f7afa4e1cf63f2a35ca871b8967207f8200effb450bab10bc9153",
-            "bytes": 4187,
+            "sha256": "c38113ef5bb578e0f162c9ca06fbdd55cdf34439bcfb76ebd9f77d1caea3aaa6",
+            "bytes": 4079,
             "functions": [
                 {
                     "name": "{closure}",
                     "start": 19,
-                    "end": 96
+                    "end": 92
                 }
             ]
         },
         "low_list/low_list.phar#stub": {
-            "sha256": "387b88ff8e63169bba9b1cb393b6061b0e247ef97fa83f22b943acccf09d5cba",
-            "bytes": 9444,
+            "sha256": "fb7fa98667305e174c01d9ff728770032a0c608fb6bd6167faa56c29d9dd8474",
+            "bytes": 6703,
             "functions": [
                 {
                     "name": "go",
-                    "start": 119,
-                    "end": 206
+                    "start": 113,
+                    "end": 194
                 },
                 {
                     "name": "tmpdir",
-                    "start": 208,
-                    "end": 223
+                    "start": 196,
+                    "end": 211
                 },
                 {
                     "name": "_unpack",
-                    "start": 232,
-                    "end": 275
+                    "start": 213,
+                    "end": 237
                 },
                 {
                     "name": "extractFile",
-                    "start": 286,
-                    "end": 343
-                },
-                {
-                    "name": "{closure}",
-                    "start": 305,
-                    "end": 311
+                    "start": 239,
+                    "end": 270
                 },
                 {
                     "name": "_removeTmpFiles",
-                    "start": 352,
-                    "end": 371
+                    "start": 272,
+                    "end": 288
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Base/Ext.php": {
-            "sha256": "a2bc12f82ee1056a8a5d1350ca46ca6d4b2057095f6a9ed6c78f358cbd9a04bb",
-            "bytes": 5776,
+            "sha256": "2f7ffd18b5d8bcb17000f46ce61cb6c60e0684a895588a4625bb8558e2773145",
+            "bytes": 5419,
             "functions": [
                 {
                     "name": "__construct",
@@ -120,100 +115,100 @@
                 },
                 {
                     "name": "register_extension",
-                    "start": 196,
-                    "end": 199
+                    "start": 187,
+                    "end": 190
                 },
                 {
                     "name": "unregister_extension",
-                    "start": 208,
-                    "end": 211
+                    "start": 192,
+                    "end": 195
                 },
                 {
                     "name": "cp_custom_menu",
-                    "start": 213,
-                    "end": 216
+                    "start": 197,
+                    "end": 200
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Base/Ft.php": {
-            "sha256": "e73954b788ac8ed5658f5b66d391cb240196991231ffe2888332120dd25300cd",
-            "bytes": 5503,
+            "sha256": "b31ff7a7ccb1bdea8b8803f43664f462920ab942df92be410fe7753ef913206b",
+            "bytes": 5050,
             "functions": [
                 {
                     "name": "__construct",
-                    "start": 49,
-                    "end": 59
+                    "start": 47,
+                    "end": 57
                 },
                 {
                     "name": "update",
-                    "start": 61,
-                    "end": 64
+                    "start": 59,
+                    "end": 62
                 },
                 {
                     "name": "accepts_content_type",
-                    "start": 66,
-                    "end": 69
+                    "start": 64,
+                    "end": 67
                 },
                 {
                     "name": "getChannelId",
-                    "start": 76,
-                    "end": 112
+                    "start": 69,
+                    "end": 99
                 },
                 {
                     "name": "displaySettingsRow",
-                    "start": 114,
-                    "end": 139
+                    "start": 101,
+                    "end": 126
                 },
                 {
                     "name": "displaySettingsReturn",
-                    "start": 141,
-                    "end": 157
+                    "start": 128,
+                    "end": 144
                 },
                 {
                     "name": "_display_settings_add_row",
-                    "start": 160,
-                    "end": 163
+                    "start": 147,
+                    "end": 150
                 },
                 {
                     "name": "_package_display_settings",
-                    "start": 166,
-                    "end": 169
+                    "start": 153,
+                    "end": 156
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Base/Mcp.php": {
-            "sha256": "46be4ab9b2c8e7ac86a546fc0c0a9222476deea7f99a61e4d48877feb5b73105",
-            "bytes": 8087,
+            "sha256": "bd138c083adbc6819e684615d652545a5b4c3c3bf73bb1ca1e1c3d6d849c9191",
+            "bytes": 7304,
             "functions": [
                 {
                     "name": "__construct",
-                    "start": 29,
-                    "end": 38
+                    "start": 27,
+                    "end": 36
                 },
                 {
                     "name": "index",
-                    "start": 40,
-                    "end": 43
+                    "start": 38,
+                    "end": 41
                 },
                 {
                     "name": "license",
-                    "start": 45,
-                    "end": 68
+                    "start": 43,
+                    "end": 66
                 },
                 {
                     "name": "save_license",
-                    "start": 76,
-                    "end": 149
+                    "start": 68,
+                    "end": 138
                 },
                 {
                     "name": "paginateModel",
-                    "start": 161,
-                    "end": 196
+                    "start": 140,
+                    "end": 175
                 },
                 {
                     "name": "canIncludeNav",
-                    "start": 204,
-                    "end": 217
+                    "start": 183,
+                    "end": 196
                 }
             ]
         },
@@ -234,8 +229,8 @@
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Base/Pi.php": {
-            "sha256": "53433f6659a50140297ffd9830cf559e430238ae016509a7ef952a8839e9b89e",
-            "bytes": 1082,
+            "sha256": "3bde1a9953ba0adfa7c0de735bcc17a3b0750a956bcec64d285bcd226ae8df91",
+            "bytes": 937,
             "functions": [
                 {
                     "name": "__construct",
@@ -244,8 +239,8 @@
                 },
                 {
                     "name": "info",
-                    "start": 32,
-                    "end": 43
+                    "start": 27,
+                    "end": 36
                 }
             ]
         },
@@ -286,8 +281,8 @@
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Base/Upd.php": {
-            "sha256": "1785d57c53376f0dfbb4e815bdfd5d744119095ebd36d53048169b9a18c02e67",
-            "bytes": 4097,
+            "sha256": "1194b40a356352c01d0bdbe86eb93144f2a6c8cb7ea44623c3f11e0ab1dd73d7",
+            "bytes": 3792,
             "functions": [
                 {
                     "name": "__construct",
@@ -301,13 +296,13 @@
                 },
                 {
                     "name": "update",
-                    "start": 62,
-                    "end": 85
+                    "start": 56,
+                    "end": 76
                 },
                 {
                     "name": "uninstall",
-                    "start": 87,
-                    "end": 136
+                    "start": 78,
+                    "end": 127
                 }
             ]
         },
@@ -534,8 +529,8 @@
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Bridge/EE2.php": {
-            "sha256": "ac810db2b88b7b16605d7450e33351fc2f232a937e5e2caa8844bb263cf8d27e",
-            "bytes": 17822,
+            "sha256": "56be84f351db72896f70d6a9da64bcf27a881acca4dfa5400ecbf67a75946aee",
+            "bytes": 16018,
             "functions": [
                 {
                     "name": "__construct",
@@ -549,144 +544,144 @@
                 },
                 {
                     "name": "getBaseURL",
-                    "start": 44,
-                    "end": 83
+                    "start": 37,
+                    "end": 76
                 },
                 {
                     "name": "getNav",
-                    "start": 85,
-                    "end": 97
+                    "start": 78,
+                    "end": 90
                 },
                 {
                     "name": "cpURL",
-                    "start": 99,
-                    "end": 147
+                    "start": 92,
+                    "end": 140
                 },
                 {
                     "name": "moduleURL",
-                    "start": 149,
-                    "end": 162
+                    "start": 142,
+                    "end": 155
                 },
                 {
                     "name": "view",
-                    "start": 164,
-                    "end": 178
+                    "start": 157,
+                    "end": 171
                 },
                 {
                     "name": "getCurrentPage",
-                    "start": 180,
-                    "end": 191
+                    "start": 173,
+                    "end": 184
                 },
                 {
                     "name": "getStartNum",
-                    "start": 193,
-                    "end": 196
+                    "start": 186,
+                    "end": 189
                 },
                 {
                     "name": "pagination",
-                    "start": 198,
-                    "end": 208
+                    "start": 191,
+                    "end": 201
                 },
                 {
                     "name": "getSettings",
-                    "start": 210,
-                    "end": 219
+                    "start": 203,
+                    "end": 212
                 },
                 {
                     "name": "getConfig",
-                    "start": 221,
-                    "end": 226
+                    "start": 214,
+                    "end": 219
                 },
                 {
                     "name": "setConfig",
-                    "start": 228,
-                    "end": 260
+                    "start": 221,
+                    "end": 253
                 },
                 {
                     "name": "cache",
-                    "start": 271,
-                    "end": 313
+                    "start": 255,
+                    "end": 293
                 },
                 {
                     "name": "flashData",
-                    "start": 322,
-                    "end": 325
+                    "start": 302,
+                    "end": 305
                 },
                 {
                     "name": "getAddonThemesDir",
-                    "start": 331,
-                    "end": 335
+                    "start": 311,
+                    "end": 315
                 },
                 {
                     "name": "overwriteEEClass",
-                    "start": 344,
-                    "end": 347
+                    "start": 324,
+                    "end": 327
                 },
                 {
                     "name": "removeEEClass",
+                    "start": 335,
+                    "end": 338
+                },
+                {
+                    "name": "xss_clean",
+                    "start": 345,
+                    "end": 348
+                },
+                {
+                    "name": "url_title",
                     "start": 355,
                     "end": 358
                 },
                 {
-                    "name": "xss_clean",
-                    "start": 365,
-                    "end": 368
-                },
-                {
-                    "name": "url_title",
-                    "start": 375,
-                    "end": 378
-                },
-                {
                     "name": "getCurrentUrlInfo",
-                    "start": 385,
-                    "end": 400
+                    "start": 365,
+                    "end": 380
                 },
                 {
                     "name": "getCachePath",
-                    "start": 406,
-                    "end": 415
+                    "start": 386,
+                    "end": 395
                 },
                 {
                     "name": "getFooter",
-                    "start": 417,
-                    "end": 420
+                    "start": 397,
+                    "end": 400
                 },
                 {
                     "name": "reduce_double_slashes",
-                    "start": 426,
-                    "end": 434
+                    "start": 406,
+                    "end": 414
                 },
                 {
                     "name": "initiateSettings",
-                    "start": 442,
-                    "end": 510
+                    "start": 420,
+                    "end": 475
                 },
                 {
                     "name": "javascript_to_page",
-                    "start": 515,
-                    "end": 518
+                    "start": 480,
+                    "end": 483
                 },
                 {
                     "name": "module_installed",
-                    "start": 520,
-                    "end": 530
+                    "start": 485,
+                    "end": 495
                 },
                 {
                     "name": "assign_parameters",
-                    "start": 532,
-                    "end": 535
+                    "start": 497,
+                    "end": 500
                 },
                 {
                     "name": "assign_variables",
-                    "start": 542,
-                    "end": 545
+                    "start": 507,
+                    "end": 510
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Bridge/EE3.php": {
-            "sha256": "ef860a26298039672db86827acaf2a2f94505fc8b32d499906e0595a3f59b836",
-            "bytes": 18130,
+            "sha256": "ad1b199acef13cfd70c0f8ff140fea71fb392f363dc9a1817383a5699da7e1e0",
+            "bytes": 16918,
             "functions": [
                 {
                     "name": "__construct",
@@ -705,144 +700,144 @@
                 },
                 {
                     "name": "getNav",
-                    "start": 64,
-                    "end": 115
+                    "start": 62,
+                    "end": 104
                 },
                 {
                     "name": "cpURL",
-                    "start": 117,
-                    "end": 140
+                    "start": 106,
+                    "end": 129
                 },
                 {
                     "name": "moduleURL",
-                    "start": 142,
-                    "end": 147
+                    "start": 131,
+                    "end": 136
                 },
                 {
                     "name": "view",
-                    "start": 149,
-                    "end": 175
+                    "start": 138,
+                    "end": 164
                 },
                 {
                     "name": "getCurrentPage",
-                    "start": 177,
-                    "end": 187
+                    "start": 166,
+                    "end": 176
                 },
                 {
                     "name": "getStartNum",
-                    "start": 189,
-                    "end": 192
+                    "start": 178,
+                    "end": 181
                 },
                 {
                     "name": "pagination",
-                    "start": 194,
-                    "end": 212
+                    "start": 183,
+                    "end": 201
                 },
                 {
                     "name": "getSettings",
-                    "start": 214,
-                    "end": 223
+                    "start": 203,
+                    "end": 212
                 },
                 {
                     "name": "getConfig",
-                    "start": 225,
-                    "end": 230
+                    "start": 214,
+                    "end": 219
                 },
                 {
                     "name": "setConfig",
-                    "start": 232,
-                    "end": 265
+                    "start": 221,
+                    "end": 254
                 },
                 {
                     "name": "cache",
-                    "start": 267,
-                    "end": 295
+                    "start": 256,
+                    "end": 284
                 },
                 {
                     "name": "flashData",
-                    "start": 304,
-                    "end": 334
+                    "start": 293,
+                    "end": 323
                 },
                 {
                     "name": "getAddonThemesDir",
-                    "start": 340,
-                    "end": 344
+                    "start": 329,
+                    "end": 333
                 },
                 {
                     "name": "overwriteEEClass",
-                    "start": 353,
-                    "end": 357
+                    "start": 342,
+                    "end": 345
                 },
                 {
                     "name": "removeEEClass",
-                    "start": 365,
-                    "end": 368
+                    "start": 353,
+                    "end": 356
                 },
                 {
                     "name": "xss_clean",
-                    "start": 375,
-                    "end": 378
+                    "start": 363,
+                    "end": 366
                 },
                 {
                     "name": "url_title",
-                    "start": 385,
-                    "end": 388
+                    "start": 373,
+                    "end": 376
                 },
                 {
                     "name": "assign_variables",
-                    "start": 395,
-                    "end": 398
+                    "start": 383,
+                    "end": 386
                 },
                 {
                     "name": "prep_url",
-                    "start": 405,
-                    "end": 408
+                    "start": 393,
+                    "end": 396
                 },
                 {
                     "name": "getCurrentUrlInfo",
-                    "start": 416,
-                    "end": 432
+                    "start": 403,
+                    "end": 420
                 },
                 {
                     "name": "getCachePath",
-                    "start": 438,
-                    "end": 447
+                    "start": 426,
+                    "end": 435
                 },
                 {
                     "name": "getFooter",
-                    "start": 449,
-                    "end": 452
+                    "start": 437,
+                    "end": 440
                 },
                 {
                     "name": "reduce_double_slashes",
-                    "start": 458,
-                    "end": 462
+                    "start": 446,
+                    "end": 450
                 },
                 {
                     "name": "initiateSettings",
-                    "start": 470,
-                    "end": 539
+                    "start": 456,
+                    "end": 512
                 },
                 {
                     "name": "javascript_to_page",
-                    "start": 544,
-                    "end": 547
+                    "start": 517,
+                    "end": 520
                 },
                 {
                     "name": "module_installed",
-                    "start": 549,
-                    "end": 552
+                    "start": 522,
+                    "end": 525
                 },
                 {
                     "name": "assign_parameters",
-                    "start": 554,
-                    "end": 557
+                    "start": 527,
+                    "end": 530
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Bridge/EE4.php": {
-            "sha256": "694ae1eb7c0ea1c64e2ac7f356626d9a4bc3f65e89061d905fdcd338b4093178",
-            "bytes": 18214,
+            "sha256": "bc5192719a6eeddaec170cd9b6aa511fd68b37be0d9b5bea3c6f31dd41a70ae1",
+            "bytes": 17002,
             "functions": [
                 {
                     "name": "__construct",
@@ -861,144 +856,144 @@
                 },
                 {
                     "name": "getNav",
-                    "start": 64,
-                    "end": 115
+                    "start": 62,
+                    "end": 104
                 },
                 {
                     "name": "cpURL",
-                    "start": 117,
-                    "end": 140
+                    "start": 106,
+                    "end": 129
                 },
                 {
                     "name": "moduleURL",
-                    "start": 142,
-                    "end": 147
+                    "start": 131,
+                    "end": 136
                 },
                 {
                     "name": "view",
-                    "start": 149,
-                    "end": 175
+                    "start": 138,
+                    "end": 164
                 },
                 {
                     "name": "getCurrentPage",
-                    "start": 177,
-                    "end": 187
+                    "start": 166,
+                    "end": 176
                 },
                 {
                     "name": "getStartNum",
-                    "start": 189,
-                    "end": 192
+                    "start": 178,
+                    "end": 181
                 },
                 {
                     "name": "pagination",
-                    "start": 194,
-                    "end": 212
+                    "start": 183,
+                    "end": 201
                 },
                 {
                     "name": "getSettings",
-                    "start": 214,
-                    "end": 223
+                    "start": 203,
+                    "end": 212
                 },
                 {
                     "name": "getConfig",
-                    "start": 225,
-                    "end": 230
+                    "start": 214,
+                    "end": 219
                 },
                 {
                     "name": "setConfig",
-                    "start": 232,
-                    "end": 265
+                    "start": 221,
+                    "end": 254
                 },
                 {
                     "name": "cache",
-                    "start": 267,
-                    "end": 295
+                    "start": 256,
+                    "end": 284
                 },
                 {
                     "name": "flashData",
-                    "start": 304,
-                    "end": 334
+                    "start": 293,
+                    "end": 323
                 },
                 {
                     "name": "getAddonThemesDir",
-                    "start": 340,
-                    "end": 344
+                    "start": 329,
+                    "end": 333
                 },
                 {
                     "name": "overwriteEEClass",
-                    "start": 353,
-                    "end": 357
+                    "start": 342,
+                    "end": 345
                 },
                 {
                     "name": "removeEEClass",
-                    "start": 365,
-                    "end": 368
+                    "start": 353,
+                    "end": 356
                 },
                 {
                     "name": "xss_clean",
-                    "start": 375,
-                    "end": 378
+                    "start": 363,
+                    "end": 366
                 },
                 {
                     "name": "url_title",
-                    "start": 385,
-                    "end": 388
+                    "start": 373,
+                    "end": 376
                 },
                 {
                     "name": "assign_variables",
-                    "start": 395,
-                    "end": 398
+                    "start": 383,
+                    "end": 386
                 },
                 {
                     "name": "prep_url",
-                    "start": 405,
-                    "end": 408
+                    "start": 393,
+                    "end": 396
                 },
                 {
                     "name": "getCurrentUrlInfo",
-                    "start": 416,
-                    "end": 432
+                    "start": 403,
+                    "end": 420
                 },
                 {
                     "name": "getCachePath",
-                    "start": 438,
-                    "end": 447
+                    "start": 426,
+                    "end": 435
                 },
                 {
                     "name": "getFooter",
-                    "start": 449,
-                    "end": 452
+                    "start": 437,
+                    "end": 440
                 },
                 {
                     "name": "reduce_double_slashes",
-                    "start": 458,
-                    "end": 462
+                    "start": 446,
+                    "end": 450
                 },
                 {
                     "name": "initiateSettings",
-                    "start": 470,
-                    "end": 539
+                    "start": 456,
+                    "end": 512
                 },
                 {
                     "name": "javascript_to_page",
-                    "start": 544,
-                    "end": 547
+                    "start": 517,
+                    "end": 520
                 },
                 {
                     "name": "module_installed",
-                    "start": 549,
-                    "end": 552
+                    "start": 522,
+                    "end": 525
                 },
                 {
                     "name": "assign_parameters",
-                    "start": 554,
-                    "end": 557
+                    "start": 527,
+                    "end": 530
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Bridge/EE5.php": {
-            "sha256": "6836b002d865b8de7920ea3630c70760726f791a9d9267ecbbe6ff5d3741c20f",
-            "bytes": 18771,
+            "sha256": "31a4a5810152bb4a41fce63dc486d4dac35bcceeec9c04ca4bb1d44bcde37ca9",
+            "bytes": 17405,
             "functions": [
                 {
                     "name": "__construct",
@@ -1017,138 +1012,138 @@
                 },
                 {
                     "name": "getNav",
-                    "start": 64,
-                    "end": 115
+                    "start": 62,
+                    "end": 104
                 },
                 {
                     "name": "cpURL",
-                    "start": 117,
-                    "end": 140
+                    "start": 106,
+                    "end": 129
                 },
                 {
                     "name": "moduleURL",
-                    "start": 142,
-                    "end": 147
+                    "start": 131,
+                    "end": 136
                 },
                 {
                     "name": "view",
-                    "start": 149,
-                    "end": 175
+                    "start": 138,
+                    "end": 164
                 },
                 {
                     "name": "getCurrentPage",
-                    "start": 177,
-                    "end": 187
+                    "start": 166,
+                    "end": 176
                 },
                 {
                     "name": "getStartNum",
-                    "start": 189,
-                    "end": 192
+                    "start": 178,
+                    "end": 181
                 },
                 {
                     "name": "pagination",
-                    "start": 194,
-                    "end": 212
+                    "start": 183,
+                    "end": 201
                 },
                 {
                     "name": "getSettings",
-                    "start": 214,
-                    "end": 223
+                    "start": 203,
+                    "end": 212
                 },
                 {
                     "name": "getConfig",
-                    "start": 225,
-                    "end": 230
+                    "start": 214,
+                    "end": 219
                 },
                 {
                     "name": "setConfig",
-                    "start": 232,
-                    "end": 265
+                    "start": 221,
+                    "end": 254
                 },
                 {
                     "name": "cache",
-                    "start": 267,
-                    "end": 295
+                    "start": 256,
+                    "end": 284
                 },
                 {
                     "name": "flashData",
-                    "start": 304,
-                    "end": 334
+                    "start": 293,
+                    "end": 323
                 },
                 {
                     "name": "getAddonThemesDir",
-                    "start": 340,
-                    "end": 344
+                    "start": 329,
+                    "end": 333
                 },
                 {
                     "name": "overwriteEEClass",
-                    "start": 353,
-                    "end": 357
+                    "start": 342,
+                    "end": 345
                 },
                 {
                     "name": "removeEEClass",
-                    "start": 365,
-                    "end": 368
+                    "start": 353,
+                    "end": 356
                 },
                 {
                     "name": "xss_clean",
-                    "start": 375,
-                    "end": 378
+                    "start": 363,
+                    "end": 366
                 },
                 {
                     "name": "url_title",
-                    "start": 385,
-                    "end": 388
+                    "start": 373,
+                    "end": 376
                 },
                 {
                     "name": "assign_variables",
-                    "start": 395,
-                    "end": 398
+                    "start": 383,
+                    "end": 386
                 },
                 {
                     "name": "prep_url",
-                    "start": 405,
-                    "end": 408
+                    "start": 393,
+                    "end": 396
                 },
                 {
                     "name": "getCurrentUrlInfo",
-                    "start": 415,
-                    "end": 441
+                    "start": 403,
+                    "end": 429
                 },
                 {
                     "name": "getCachePath",
-                    "start": 447,
-                    "end": 456
+                    "start": 435,
+                    "end": 444
                 },
                 {
                     "name": "getFooter",
-                    "start": 458,
-                    "end": 461
+                    "start": 446,
+                    "end": 449
                 },
                 {
                     "name": "reduce_double_slashes",
-                    "start": 467,
-                    "end": 471
+                    "start": 455,
+                    "end": 459
                 },
                 {
                     "name": "initiateSettings",
-                    "start": 479,
-                    "end": 548
+                    "start": 465,
+                    "end": 521
                 },
                 {
                     "name": "javascript_to_page",
-                    "start": 553,
-                    "end": 556
+                    "start": 526,
+                    "end": 529
                 },
                 {
                     "name": "module_installed",
-                    "start": 558,
-                    "end": 561
+                    "start": 531,
+                    "end": 534
                 },
                 {
                     "name": "assign_parameters",
-                    "start": 563,
-                    "end": 566
+                    "start": 536,
+                    "end": 539
                 }
             ]
         },
@@ -1158,8 +1153,8 @@
             "functions": []
         },
         "low_list/low_list.phar/FluxCapacitor/Conduit/GlobalFieldSettings.php": {
-            "sha256": "03f69e264d58cc8ea1ff6aa1382d70523e9f13a24290a8a31d2c007427d9453e",
-            "bytes": 6340,
+            "sha256": "b09edd3f9c8388b98e6e11894ac0a292e8f16c195ac348ef48aeb53deb8e230a",
+            "bytes": 1427,
             "functions": [
                 {
                     "name": "__construct",
@@ -1168,258 +1163,207 @@
                 },
                 {
                     "name": "getSetting",
-                    "start": 24,
-                    "end": 59
+                    "start": 17,
+                    "end": 24
                 },
                 {
                     "name": "getSettings",
-                    "start": 67,
-                    "end": 96
+                    "start": 26,
+                    "end": 39
                 },
                 {
                     "name": "updateSetting",
-                    "start": 106,
-                    "end": 153
+                    "start": 41,
+                    "end": 56
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Conduit/McpNav.php": {
-            "sha256": "f4837bb4551ed42727c9bbd9ade16c40d47fcc383bfabf7f2d0a7047a4bc28b4",
-            "bytes": 7937,
+            "sha256": "bd73e8656a901c95b6a15033e87e675e7a6b2b2447bc4446daa8cfbe5ad17de2",
+            "bytes": 7734,
             "functions": [
                 {
                     "name": "__construct",
-                    "start": 33,
-                    "end": 60
+                    "start": 31,
+                    "end": 58
                 },
                 {
                     "name": "generateNav",
-                    "start": 66,
-                    "end": 77
+                    "start": 64,
+                    "end": 75
                 },
                 {
                     "name": "formatItems",
-                    "start": 79,
-                    "end": 111
+                    "start": 77,
+                    "end": 109
                 },
                 {
                     "name": "itemsToNav",
-                    "start": 113,
-                    "end": 127
+                    "start": 111,
+                    "end": 125
                 },
                 {
                     "name": "buttonsToItems",
-                    "start": 129,
-                    "end": 137
+                    "start": 127,
+                    "end": 135
                 },
                 {
                     "name": "setActive",
-                    "start": 139,
-                    "end": 166
+                    "start": 137,
+                    "end": 164
                 },
                 {
                     "name": "setBreadcrumb",
-                    "start": 168,
-                    "end": 174
+                    "start": 166,
+                    "end": 172
                 },
                 {
                     "name": "getActiveItem",
-                    "start": 176,
-                    "end": 179
+                    "start": 174,
+                    "end": 177
                 },
                 {
                     "name": "deferGenerate",
-                    "start": 181,
-                    "end": 184
+                    "start": 179,
+                    "end": 182
                 },
                 {
                     "name": "preGenerateNav",
-                    "start": 186,
-                    "end": 188
+                    "start": 184,
+                    "end": 186
                 },
                 {
                     "name": "postGenerateNav",
-                    "start": 190,
-                    "end": 192
+                    "start": 188,
+                    "end": 190
                 },
                 {
                     "name": "getUrl",
-                    "start": 221,
-                    "end": 234
+                    "start": 213,
+                    "end": 226
                 },
                 {
                     "name": "defaultItems",
-                    "start": 236,
-                    "end": 239
+                    "start": 228,
+                    "end": 231
                 },
                 {
                     "name": "defaultButtons",
-                    "start": 241,
-                    "end": 244
+                    "start": 233,
+                    "end": 236
                 },
                 {
                     "name": "defaultActiveMap",
-                    "start": 246,
-                    "end": 249
+                    "start": 238,
+                    "end": 241
                 },
                 {
                     "name": "setToolbarIcon",
-                    "start": 251,
-                    "end": 266
+                    "start": 243,
+                    "end": 258
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Conduit/PersistentCache.php": {
-            "sha256": "11313866495edbc0e6ff35c3900f803e54c27e39491824a4d7c19e426b96fd19",
-            "bytes": 9761,
+            "sha256": "0a24047edd675a26584a99a9a8c0288fec2d420aa4752213e1c499ffc8e04ff7",
+            "bytes": 7978,
             "functions": [
                 {
                     "name": "get",
-                    "start": 19,
-                    "end": 46
+                    "start": 18,
+                    "end": 48
                 },
                 {
                     "name": "set",
                     "start": 55,
-                    "end": 83
+                    "end": 82
                 },
                 {
                     "name": "delete",
-                    "start": 89,
-                    "end": 105
-                },
-                {
-                    "name": "has",
-                    "start": 114,
-                    "end": 118
-                },
-                {
-                    "name": "clear",
-                    "start": 125,
-                    "end": 146
-                },
-                {
-                    "name": "createKey",
-                    "start": 159,
-                    "end": 168
-                },
-                {
-                    "name": "{closure}",
-                    "start": 165,
-                    "end": 167
-                },
-                {
-                    "name": "prepCacheData",
-                    "start": 176,
-                    "end": 179
-                },
-                {
-                    "name": "serveCacheData",
-                    "start": 188,
-                    "end": 198
-                },
-                {
-                    "name": "checkPath",
-                    "start": 205,
-                    "end": 288
-                },
-                {
-                    "name": "{closure}",
-                    "start": 207,
-                    "end": 241
-                }
-            ]
-        },
-        "low_list/low_list.phar/FluxCapacitor/Conduit/SerializedData.php": {
-            "sha256": "1ae9a95f8f668a32210e13050deb9f83db20972a84a2d40f56eff72018e01fae",
-            "bytes": 8455,
-            "functions": [
-                {
-                    "name": "hasCallerHook",
-                    "start": 15,
-                    "end": 24
-                },
-                {
-                    "name": "decodeCarrier",
-                    "start": 33,
-                    "end": 47
-                },
-                {
-                    "name": "decodeArgument",
-                    "start": 56,
-                    "end": 67
-                },
-                {
-                    "name": "decode",
-                    "start": 77,
-                    "end": 114
-                },
-                {
-                    "name": "{closure}",
-                    "start": 89,
+                    "start": 88,
                     "end": 104
                 },
                 {
-                    "name": "normalizeEscapedStrings",
+                    "name": "has",
+                    "start": 112,
+                    "end": 116
+                },
+                {
+                    "name": "clear",
                     "start": 122,
-                    "end": 217
+                    "end": 141
+                },
+                {
+                    "name": "createKey",
+                    "start": 154,
+                    "end": 161
+                },
+                {
+                    "name": "prepCacheData",
+                    "start": 169,
+                    "end": 172
+                },
+                {
+                    "name": "serveCacheData",
+                    "start": 179,
+                    "end": 182
+                },
+                {
+                    "name": "checkPath",
+                    "start": 189,
+                    "end": 234
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Conduit/StaticCache.php": {
-            "sha256": "d9297e76d9f76a0f398196b1e421cadc8189113e8fe081c295a284ad66ed9928",
-            "bytes": 3522,
+            "sha256": "19626d4cf0a80ee7c0826e8f43f65947fe8da68eee8d2178e008c408ad5ad5b1",
+            "bytes": 3817,
             "functions": [
                 {
                     "name": "get",
-                    "start": 16,
-                    "end": 21
+                    "start": 14,
+                    "end": 19
                 },
                 {
                     "name": "set",
-                    "start": 30,
-                    "end": 33
+                    "start": 28,
+                    "end": 31
                 },
                 {
                     "name": "put",
-                    "start": 42,
-                    "end": 45
+                    "start": 40,
+                    "end": 43
                 },
                 {
                     "name": "delete",
-                    "start": 53,
-                    "end": 58
+                    "start": 51,
+                    "end": 56
                 },
                 {
                     "name": "has",
-                    "start": 67,
-                    "end": 70
+                    "start": 64,
+                    "end": 67
                 },
                 {
                     "name": "all",
-                    "start": 76,
-                    "end": 79
+                    "start": 73,
+                    "end": 76
                 },
                 {
                     "name": "clear",
-                    "start": 85,
-                    "end": 90
+                    "start": 82,
+                    "end": 87
                 },
                 {
                     "name": "createKey",
-                    "start": 99,
-                    "end": 112
-                },
-                {
-                    "name": "{closure}",
-                    "start": 109,
-                    "end": 111
+                    "start": 96,
+                    "end": 107
                 }
             ]
         },
         "low_list/low_list.phar/FluxCapacitor/Conduit/Version.php": {
-            "sha256": "775919b07c3d1d1570960f759d8dd3ac08b90d521b507777f2f91785be4434c4",
-            "bytes": 24797,
+            "sha256": "0e4558295e5f8bcc1894a8d13576c6aaee0a80550e9ec0da2177df7f90889e83",
+            "bytes": 24305,
             "functions": [
                 {
                     "name": "__construct",
@@ -1443,33 +1387,33 @@
                 },
                 {
                     "name": "verifyLicenseTable",
-                    "start": 79,
-                    "end": 135
+                    "start": 74,
+                    "end": 128
                 },
                 {
                     "name": "check",
-                    "start": 142,
-                    "end": 203
+                    "start": 130,
+                    "end": 189
                 },
                 {
                     "name": "getLicenseKey",
-                    "start": 210,
-                    "end": 223
+                    "start": 191,
+                    "end": 204
                 },
                 {
                     "name": "getIgnoreSite",
-                    "start": 225,
-                    "end": 237
+                    "start": 206,
+                    "end": 218
                 },
                 {
                     "name": "getOpenSSLPublicKey",
-                    "start": 239,
-                    "end": 242
+                    "start": 220,
+                    "end": 223
                 },
                 {
                     "name": "spiderSafe",
-                    "start": 244,
-                    "end": 252
+                    "start": 225,
+                    "end": 233
                 }
             ]
         },
@@ -1501,33 +1445,33 @@
             ]
         },
         "low_list/pi.low_list.php": {
-            "sha256": "252283138ea76038834c396b46447ebd017d219c775e93db8fdecb197ff31829",
-            "bytes": 4640,
+            "sha256": "a05bbaf4254ea129394e42f7448a13f78af4cb79da417a93f0b80f01b98b641e",
+            "bytes": 4594,
             "functions": [
                 {
                     "name": "__construct",
                     "start": 49,
-                    "end": 70
+                    "end": 69
                 },
                 {
                     "name": "each",
-                    "start": 78,
-                    "end": 116
+                    "start": 77,
+                    "end": 115
                 },
                 {
                     "name": "has",
-                    "start": 121,
-                    "end": 124
+                    "start": 120,
+                    "end": 123
                 },
                 {
                     "name": "has_not",
-                    "start": 129,
-                    "end": 132
+                    "start": 128,
+                    "end": 131
                 },
                 {
                     "name": "_equate",
-                    "start": 137,
-                    "end": 164
+                    "start": 136,
+                    "end": 163
                 }
             ]
         },

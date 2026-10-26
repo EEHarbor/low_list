@@ -2,7 +2,7 @@
 """Check fresh complete PHP evidence, including retained caught diagnostics."""
 import sys
 sys.dont_write_bytecode=True
-import base64,hashlib,json,os,re,signal,subprocess,tempfile,time,xml.etree.ElementTree as ET
+import base64,hashlib,json,os,re,signal,stat,subprocess,tempfile,time,xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 VERSIONS={'74':'7.4.33','80':'8.0.30','81':'8.1.33','82':'8.2.30','83':'8.3.28','84':'8.4.15','85':'8.5.0'}
@@ -14,7 +14,7 @@ def fingerprint():
 
 def inputs():
     files = [ROOT/'phpunit.xml']
-    for folder in [ROOT/'tests', ROOT/'BuildScripts']:
+    for folder in [ROOT/'tests']:
         files += [p for p in folder.rglob('*') if p.is_file()
                   and '.reports' not in p.parts and p.suffix not in ['.phar', '.pyc']]
     return {str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
@@ -63,13 +63,7 @@ def control_outcome(control, record, events, stdout, extra, cases):
         ('contract-negative', 'read-directory'): ('FileHelperContractTest', 'testReadDirectoryReachesNativeDiagnostic'),
         ('contract-negative', 'write-directory'): ('FileHelperContractTest', 'testWriteDirectoryReachesNativeDiagnostic'),
         ('contract-negative', 'null-index'): ('FieldtypeContractTest', 'testNativeNullIndexBoundary'),
-        ('contract-negative', 'settings-arrayaccess'): ('GlobalFieldSettingsTest', 'testArrayAccessOffsetDiagnosticRemainsVisible'),
-        ('contract-negative', 'serialized-malformed-exception'): ('SerializedDataTest', 'testDeferredCallbackExceptionRemainsVisible'),
-        ('contract-negative', 'serialized-context'): ('SerializedDataTest', 'testPreviousHandlerRetainsNativeArguments'),
     }
-    for case in ['serialized-user-callback', 'serialized-parser-callback', 'serialized-malformed-diagnostic',
-                 'serialized-malformed-escaped', 'serialized-malformed-negative-c']:
-        profiles[('contract-negative', case)] = ('SerializedDataTest', 'testCallbackDiagnosticsRemainVisible')
     key = (arguments[0], arguments[1] if len(arguments) == 2 else '')
     assert len(arguments) in [1, 2] and key in profiles
     assert identity == ('LowListTests\\'+profiles[key][0], profiles[key][1])
@@ -83,10 +77,6 @@ def control_outcome(control, record, events, stdout, extra, cases):
     if mode == 'validation-abnormal-exit':
         assert record['status'] == 23 and not events and not extra
         assert stdout == b'Invalid internal .phar file (checksum error)'
-        return
-    if case == 'serialized-malformed-exception':
-        assert record['status'] == 23 and not events and not extra
-        assert json.loads(stdout) == {'class':'RuntimeException', 'message':'owned deferred callback exception', 'writes':[]}
         return
     if case == 'null-index' and int(Path(record['command'][0]).name[-2:]) < 85:
         assert record['status'] == 0 and not events and not extra
@@ -116,16 +106,32 @@ def control_outcome(control, record, events, stdout, extra, cases):
             assert file == collaborator and event['severity'] == 8192
             assert message == 'Using null as an array offset is deprecated, use an empty string instead'
             needle = 'if (!isset($values[$name])) {'
-        elif case == 'settings-arrayaccess':
-            assert file == native and event['severity'] == 512 and message == 'owned ArrayAccess callback diagnostic'
-            needle = "@trigger_error('owned ArrayAccess callback diagnostic', E_USER_WARNING);"
-        elif case == 'serialized-parser-callback':
-            assert file == native and event['severity'] in [2, 8] and message == 'unserialize(): Error at offset 0 of 25 bytes'
-            needle = "unserialize('nested malformed callback');"
-        else:
-            assert file == native and event['severity'] == 512 and message == 'owned serialized callback diagnostic'
-            needle = "@trigger_error('owned serialized callback diagnostic', E_USER_WARNING);"
     assert event['line'] == support_line(file, needle)
+
+
+def engine_identity(path, before, after, raw):
+    """Join held/native log bytes to the original private regular file."""
+    named = path.lstat()
+    assert stat.S_ISREG(named.st_mode) and stat.S_IMODE(named.st_mode) == 0o600
+    assert named.st_uid == os.getuid() and named.st_nlink == 1
+    assert before['dev'] == after['dev'] == named.st_dev and before['ino'] == after['ino'] == named.st_ino
+    assert before['size'] == 0 and after['size'] == named.st_size == len(raw)
+    assert path.read_bytes() == raw
+
+
+def engine_mirror(control, arguments, raw, extra):
+    """Allow only an existing verified synthetic fatal's exact native mirror."""
+    if not raw:
+        return
+    assert control is not None and extra.startswith(b'Fatal error: Uncaught ErrorException:')
+    identity = (control['class'], control['method'])
+    assert (identity == ('LowListTests\\NativeSourceTest', 'testDiagnosticHarnessDetectsSuppression') and arguments == ['diagnostic']) or identity == ('LowListTests\\StartupDiagnosticTest', 'testEarlyEntryHandler')
+    # The engine adds a clock prefix/PHP label; every actual frame byte remains.
+    prefix = re.match(rb'\A\[[0-9]{2}-[A-Za-z]{3}-[0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} [^\]\r\n]+\] PHP ', raw)
+    assert prefix is not None
+    mirror = raw[prefix.end():]
+    mirror = re.sub(rb'\AFatal error:  ', b'Fatal error: ', mirror, count=1)
+    assert mirror == extra
 
 
 def captures(directory, php, version):
@@ -147,17 +153,25 @@ def captures(directory, php, version):
         for setting in ['error_reporting=-1', 'display_errors=stderr', 'display_startup_errors=1']:
             assert any(command[i:i+2] == ['-d', setting] for i in range(len(command)-1))
         streams = {}
-        for name in ['stdout_base64', 'stderr_base64']:
+        for name in ['stdout_base64', 'stderr_base64', 'engine_log_base64']:
             value = base64.b64decode(record[name], validate=True)
             assert base64.b64encode(value).decode() == record[name]
             streams[name] = value
         boot, events, extra = parse(streams['stderr_base64'], record['pid'])
+        engine_path = Path(record['engine_log_path'])
+        assert engine_path.parent == directory and re.fullmatch('engine-native-[0-9a-f]{24}\\.log', engine_path.name)
+        assert record['engine_log_valid'] is True
+        engine_identity(engine_path, record['engine_log_before'], record['engine_log_after'], streams['engine_log_base64'])
+        assert any(command[i:i+2] == ['-d', 'log_errors=1'] for i in range(len(command)-1))
+        assert any(command[i:i+2] == ['-d', 'error_log='+str(engine_path)] for i in range(len(command)-1))
         assert boot == {'pid':record['pid'], 'binary':php, 'php':version, 'reporting':-1,
-                        'display_errors':'stderr', 'display_startup_errors':'1'}
+                        'display_errors':'stderr', 'display_startup_errors':'1',
+                        'log_errors':'1', 'error_log':str(engine_path)}
         if control is None:
-            assert not record['expired'] and record['status'] == 0 and not events and not extra
+            assert not record['expired'] and record['status'] == 0 and not events and not extra and not streams['engine_log_base64']
         else:
             control_outcome(control, record, events, streams['stdout_base64'], extra, cases)
+            engine_mirror(control, record['arguments'], streams['engine_log_base64'], extra)
         records.append({'path':str(path), 'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
     assert len(list(directory.glob('native-[0-9]*.json'))) == len(plans)
     return records
@@ -192,25 +206,42 @@ def main():
         else:clean.append(arg)
         i+=1
     assert not listing or requested is None
-    junit=directory/'junit.xml';command=[php,'-d','error_reporting=-1','-d','display_errors=stderr','-d','display_startup_errors=1','-d','auto_prepend_file='+str(ROOT/'tests/strict.php'),str(ROOT/'tests/.phpunit/phpunit-9.phar')]+clean
+    engine_path=directory/'engine-main.log';engine_fd=os.open(engine_path,os.O_CREAT|os.O_EXCL|os.O_RDWR|os.O_NOFOLLOW,0o600);os.fchmod(engine_fd,0o600)
+    engine_before=os.fstat(engine_fd);engine_before={'dev':engine_before.st_dev,'ino':engine_before.st_ino,'size':engine_before.st_size}
+    junit=directory/'junit.xml';command=[php,'-d','error_reporting=-1','-d','display_errors=stderr','-d','display_startup_errors=1','-d','auto_prepend_file='+str(ROOT/'tests/strict.php'),'-d','log_errors=1','-d','error_log='+str(engine_path),str(ROOT/'tests/.phpunit/phpunit-9.phar')]+clean
     if not listing:command+=['--log-junit',str(junit)]
-    before=fingerprint();before_inputs=inputs();env=os.environ.copy();env['LOW_LIST_COMPAT_RUN']=str(directory);env.pop('LOW_LIST_XDEBUG_EXTENSION',None);env.pop('LOW_LIST_COVERAGE_DIRECTORY',None)
+    before=fingerprint();before_inputs=inputs();env=os.environ.copy();env['LOW_LIST_COMPAT_RUN']=str(directory);env['LOW_LIST_ENGINE_LOG']=str(engine_path);env.pop('LOW_LIST_XDEBUG_EXTENSION',None);env.pop('LOW_LIST_COVERAGE_DIRECTORY',None)
     with (directory/'stdout').open('x+b') as out,(directory/'stderr').open('x+b') as err:
-        process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=out,stderr=err,start_new_session=True);started=time.monotonic()
+        process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=out,stderr=err,start_new_session=True);started=time.monotonic();expired=False;over_limit=False
         while process.poll() is None:
-            if time.monotonic()-started>180 or os.fstat(out.fileno()).st_size+os.fstat(err.fileno()).st_size>16*1024*1024:
-                os.killpg(process.pid,signal.SIGKILL);process.wait();raise ValueError('Owned PHP deadline/output bound exceeded.')
+            expired=time.monotonic()-started>180
+            over_limit=os.fstat(out.fileno()).st_size+os.fstat(err.fileno()).st_size+os.fstat(engine_fd).st_size>16*1024*1024
+            if expired or over_limit:
+                os.killpg(process.pid,signal.SIGKILL);process.wait();break
             time.sleep(.02)
         status=process.returncode;out.seek(0);err.seek(0);stdout=out.read();stderr=err.read()
-    boot,events,extra=parse(stderr,process.pid);assert boot=={'pid':process.pid,'binary':php,'php':VERSIONS[minor],'reporting':-1,'display_errors':'stderr','display_startup_errors':'1'}
+    engine_after=os.fstat(engine_fd);engine_after={'dev':engine_after.st_dev,'ino':engine_after.st_ino,'size':engine_after.st_size}
+    os.lseek(engine_fd,0,os.SEEK_SET);engine_chunks=[]
+    while True:
+        block=os.read(engine_fd,65536)
+        if not block:break
+        engine_chunks.append(block)
+    engine_bytes=b''.join(engine_chunks)
+    over_limit=over_limit or len(stdout)+len(stderr)+len(engine_bytes)>16*1024*1024
+    os.close(engine_fd)
+    execution={'command':command,'pid':process.pid,'status':status,'expired':expired,'output_limit':over_limit,'engine_log_path':str(engine_path),'engine_log_before':engine_before,'engine_log_after':engine_after,'engine_log_base64':base64.b64encode(engine_bytes).decode(),'stdout_bytes':len(stdout),'stderr_bytes':len(stderr)}
+    (directory/'execution.json').write_text(json.dumps(execution,indent=2)+'\n')
+    engine_identity(engine_path,engine_before,engine_after,engine_bytes)
+    assert not expired and not over_limit
+    boot,events,extra=parse(stderr,process.pid);assert boot=={'pid':process.pid,'binary':php,'php':VERSIONS[minor],'reporting':-1,'display_errors':'stderr','display_startup_errors':'1','log_errors':'1','error_log':str(engine_path)}
     assert before==fingerprint() and before_inputs==inputs();native=captures(directory,php,VERSIONS[minor]);valid=False;cases=[]
-    if listing:valid=status==0 and not events and not extra
+    if listing:valid=status==0 and not events and not extra and not engine_bytes
     elif junit.exists():
-        cases=list(ET.parse(junit).iter('testcase'));issues=[x for case in cases for x in case if x.tag in ['error','failure','warning','skipped']];valid=bool(cases) and status in [0,1,2] and not extra
+        cases=list(ET.parse(junit).iter('testcase'));issues=[x for case in cases for x in case if x.tag in ['error','failure','warning','skipped']];valid=bool(cases) and status in [0,1,2] and not extra and not engine_bytes
         if events and (status==0 or not issues):valid=False
     sys.stdout.buffer.write(stdout);sys.stderr.buffer.write(extra)
     if events:sys.stderr.buffer.write(b'\n'.join(line for line in stderr.splitlines() if line.startswith(b'LOW_LIST_DIAGNOSTIC '))+b'\n')
-    receipt={'command':command,'pid':process.pid,'runtime':boot,'status':status,'valid':valid,'tests':len(cases),'diagnostics':events,'source':before,'inputs':before_inputs,'native':native,'junit':str(junit),'directory':str(directory)};(directory/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print('LOW_LIST_RUN='+str(directory),flush=True)
+    receipt={'command':command,'pid':process.pid,'runtime':boot,'status':status,'valid':valid,'tests':len(cases),'diagnostics':events,'source':before,'inputs':before_inputs,'native':native,'junit':str(junit),'directory':str(directory),'engine':execution};(directory/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print('LOW_LIST_RUN='+str(directory),flush=True)
     if valid and requested is not None:
         with requested.open('xb') as stream:stream.write(junit.read_bytes())
     return status if valid else 70

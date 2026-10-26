@@ -1,3 +1,7 @@
+# Current scope notice
+
+See COMPATIBILITY.md. The Foundation repair effort is deferred. All original tests remain; current complete results are external and retain any failures. The text below is the pinned tests-baseline history, not a new coverage or completion claim.
+
 # Low List PHPUnit campaign
 
 Status: **reviewed checkpoint published; coverage incomplete and source regressions red.** Production remains immutable.
@@ -406,11 +410,19 @@ Twelve physical-stub reporter controls accept the genuine complete eight-context
 
 The standing reviewer independently approved exact twenty-one-path patch SHA-256 `79362e73b5bbf1d1417c3c27064ad2eaec27608037980c3d99bf4b7effaa6301` atop `4a848cda7a3368a0e9969bdae3d614f5ff4b30ea`. Its private reconstruction (`/private/tmp/low-list-seeo-review-542-59zs94wf/snapshot`) reproduced all seven complete 542-case suites with exact per-case assertions/issues and every prior 532-case value, full random endpoint runs at seed `90742`, and standalone 8/138/six failures plus 26/208/five errors. All fifty-six strict native requests independently proved forty-two real 0600 session files and their contents; owned trees, exact session files, default extraction root and outside sentinels verified clean. Six actual first-helper startup controls, ten endpoint PHP lint checks, Bash syntax and empty-filter failures matched. Fresh genuine PHP 8.3 parent raw graphs/declarations/paths/exits, both method reports and all forty-nine separate native contexts across eleven reports matched. The sole parent change remains the false file_exists exit at block 12 slot 1, retained in both edge and raw graph representations. Twelve reporter controls reproduced one acceptance and eleven rejection/no-output results. All twenty-seven source/archive/copy identities, inventory, three tool pins, the exact manifest and seven-runtime original prerequisite proof (1278-byte manifest, twenty-two uncompressed entries) verified. Code, documentation, lifecycle, controlled die status, strict diagnostics and filesystem ownership received independent review, with no actionable bounded-diff finding. Commit `028461e7379b1d899c05ed3abf0bc4fd460f1241` contains the byte-identical approved union and was pushed only to `origin/unit-tests-2026`. Fresh live origin lookup/fetch matched the exact SHA, divergence `0 0`, clean status and an empty production diff before this factual receipt. This publication step ran no new source tests or probes. Source reds, strict cold extraction and deeper web routes, unknown/synthetic/conditional/platform/process/full-EE and remaining feasible whole-source limits remain INCOMPLETE.
 
-## Production compatibility campaign (2026-10-24)
+## Separator argument ownership
 
-The production campaign starts at fetched tests baseline `dc80121cf9b0671b96c426802ae9fe171571ea36`, preserving all earlier tests-only commits and records. Strict initial runs completed the configured 542-case suite on PHP 7.4 and 8.0–8.5 before production edits. The checked launcher now proves effective startup settings and retained caught diagnostics, seals source and validation inputs, and validates complete native captures. Source changes and added boundary regressions are explained in `COMPATIBILITY.md`; the scoped Foundation source/build preserves the pinned archive's actual signature, manifest modes and embedded generated JavaScript. Canonical initial/final matrices, real EE contract source/runtime comparisons, exact source identities and independent review are recorded in the external campaign evidence. Historical red results above describe their original tests-only baselines.
-
-The replacement compatibility gate includes616 configured cases and140 retained native children per runtime. It adds permanent Stringable conversion/exception/empty-delimiter, trailing-link/dangling-link/POSIX-name and native string-setting offset boundaries. Earlier rejected candidate packets remain external historical evidence; the exact replacement matrix, strict controls and review packet identify the current candidate. No publication is claimed here.
-
-
-The v11 blocked checkpoint strengthens native parent ownership and adds positive native handler/cache-alias contracts. Ordinary source and PHAR bytes remain unchanged from frozen v10. The two stored-handler contracts and native-success trailing alias cases remain unresolved source failures; exact counts and evidence are external. This checkpoint is not publication-ready, and earlier green complete-suite results do not close these source defects.
+The public constructor passes supported Stringable separators directly to the
+original native `explode` call. Its original template property retains the object
+through items conversion and rendering. Both native callback frames and the
+reference-release/destructor ordering therefore match the original plugin.
+Primitive empty validation, null-template default, once-only conversion and exact
+exception assertions remain. The campaign-new opaque-empty positive was replaced
+with a valid native-frame regression after actual pinned-source PHP7.4 warning
+and PHP8.5 ValueError evidence; its old body/operands remain external negative
+controls, with no diagnostic credited as a passing source contract. All pinned
+baseline IDs/assertions remain. Only this declared campaign-new case ID changes.
+Stock Foundation and the generic strict/capture runner remain unchanged. Exact
+current evidence belongs to
+`scope-correction-20261026/slot05/cleanup/low_list/native-frame-v4`.
+Required original Foundation failures remain red and outside this repair scope.

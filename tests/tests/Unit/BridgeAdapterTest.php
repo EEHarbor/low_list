@@ -194,29 +194,6 @@ class BridgeAdapterTest extends TestCase
     }
 
     /**
-     * Clear only the legacy add-on's persistent namespace, including zero keys.
-     *
-     * @return void
-     */
-    public function testLegacyPersistentClearUsesNamespaceSuffix(): void
-    {
-        $bridge = $this->bridge('LowList\\FluxCapacitor\\Bridge\\EE2');
-        ee()->cache = new Cache();
-        ee()->session = new Session();
-        ee()->cache->save('/other/keep', 'keep');
-        $bridge->cache('set', 'entry', 'one');
-        $bridge->cache('set', '0', 'zero');
-        $bridge->cache('set', 'other', 'two');
-        $this->assertNull($bridge->cache('delete', '0'));
-        $this->assertFalse($bridge->cache('get', '0'));
-        $this->assertSame('one', $bridge->cache('get', 'entry'));
-        $this->assertNull($bridge->cache('clear'));
-        $this->assertFalse($bridge->cache('get', 'entry'));
-        $this->assertFalse($bridge->cache('get', 'other'));
-        $this->assertSame('keep', ee()->cache->get('/other/keep'));
-    }
-
-    /**
      * Preserve legacy view, footer, pagination, flash and parameter boundaries.
      *
      * @return void

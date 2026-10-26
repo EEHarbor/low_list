@@ -1,3 +1,7 @@
+# Current scope notice
+
+See COMPATIBILITY.md. The Foundation repair effort is deferred. All original tests remain; current complete results are external and retain any failures. The text below is the pinned tests-baseline history, not a new coverage or completion claim.
+
 # Low List tests
 
 Install the pinned local tools with `tests/.phpunit/install.sh`. The launcher verifies PHPUnit 9.6.38's SHA-256 and uses an explicit Herd binary; it never changes global Herd settings or Composer dependencies.
@@ -10,17 +14,15 @@ tests/coverage.sh
 
 The matrix runs the **complete configured suite** on Herd PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4 and 8.5. Every run uses a unique report directory and positive JUnit case counts. Empty suites also fail directly at the PHPUnit launcher boundary, including filters that match no tests. The strict test handler throws on E_ALL, including diagnostics hidden by `@`; native compilation/load probes install the same policy before loading source. Harness diagnostics fail too. Runtime changes do not alter production or global configuration.
 
-Tests execute the distributed loose files and `low_list.phar`. The bounded fieldtype fixture follows native identifier aliases, settings, content getters and `_init()` singleton resets, including the required concrete `display_field` entry point; it does not replace shipped add-on code. Other collaborators record real EE Active Record, template, cache, view, URL and alert interfaces. The template parameter fixture follows the observed `Template::fetch_param` defaults and legacy yes/no aliases in the current EE checkout. There is no network request, customer database or actual CP redirect.
+Tests execute the original loose files and `low_list.phar`. The bounded fieldtype fixture follows native identifier aliases, settings, content getters and `_init()` singleton resets, including the required concrete `display_field` entry point; it does not replace shipped add-on code. Other collaborators record real EE Active Record, template, cache, view, URL and alert interfaces. The template parameter fixture follows the observed `Template::fetch_param` defaults and legacy yes/no aliases in the current EE checkout. There is no network request, customer database or actual CP redirect.
 
-`source-inventory.json` includes all 28 candidate PHP source units, including the extraction stub, archive views, anonymous functions, magic methods and abstract declarations. Regenerate it with the explicit PHP binary and `tests/inventory.php`.
+`source-inventory.json` includes all 27 shipped PHP source units, including the original extraction stub, archive views, anonymous functions, magic methods and abstract declarations. Regenerate it with the explicit PHP binary and `tests/inventory.php`.
 
-`GfsNativeBoundaryTest::testNativeArgumentLifetime` runs `Support/settings-lifetime-probe.php` against the actual archive in isolated caller scopes. It checks temporary versus borrowed encoded/decoded operands, hydration data, conversion and destructor exception identity, and cleanup before the owned query result. These are positive native callback contracts; unexpected diagnostics still fail the checked parent.
-
-Coverage uses Xdebug's native line/basic-block/exit instrumentation and records PHP/Xdebug versions and source hashes. Every measurement copy under `.coverage-source` is verified byte-for-byte against shipped source and is used only for the skill's method parser. Coverage measurements do not rebuild production archives; the scoped compatibility build is documented separately. The Clover method helper's `branch_percent: null` remains unknown even when its generated `status` is `at_target`; consult `results/coverage.json` for actual graphs, `out` and `out_hit`.
+Coverage uses Xdebug's native line/basic-block/exit instrumentation and records PHP/Xdebug versions and source hashes. Every measurement copy under `.coverage-source` is verified byte-for-byte against shipped source and is used only for the skill's method parser. Production archives are never rebuilt. The Clover method helper's `branch_percent: null` remains unknown even when its generated `status` is `at_target`; consult `results/coverage.json` for actual graphs, `out` and `out_hit`.
 
 The main-process report and native-child reports are separate. Conditional EE class declarations and fallback archive loading produce distinct compiled graphs; those results are not merged. Basic-block hit counts alone do not establish decision coverage. Synthetic return/exception exits and main-script graphs have Xdebug limitations described in `STATUS.md`. No report excludes unexecuted shipped code or treats an uncompiled file as complete.
 
-Healthy production regressions use ordinary assertions; owned negative controls separately check invalid native API boundaries. See `STATUS.md` for the exact results, blockers and remaining coverage gaps.
+Confirmed production defects remain ordinary failing tests. See `STATUS.md` for the exact results, blockers and remaining coverage gaps.
 
 PHAR helper tests parse the original archive's manifest and compare all entries with native `PharFileInfo` values and contents. Additional manifest/payload byte streams are format fixtures, never replacement executable archives. Corrupt extraction cases run in strict fresh children because the original helper terminates with `die()`. Temporary cleanup and symlink targets stay inside the suite's unique owned cache tree; environment variables and working directories are restored after each vector. The opcache test enables its compatibility setting only in that child process.
 
@@ -72,5 +74,3 @@ Slash cleanup keeps the actual historical API contracts distinct. The EE2.5.4 Fu
 
 
 PHAR session requests execute the original physical stub in fresh CLI children after the native files handler has written and closed an owned 0600 session file. Plain, depth, mode and empty/default session paths are checked alongside read-only and file-valued temporary-directory boundaries. Pure E_ALL remains installed throughout. An owned output buffer and shutdown cleanup retain intentional `die()` text and the returned flag; they never resume after a diagnostic. Invalid missing/file fallback directories retain the original controlled guard. Child cleanup owns unique trees and exact session files, plus a preflight-absent default extraction root; the parent independently checks root absence and an outside sentinel. `native-phar-session.json` retains all eight source graphs separately. Valid configurations rejected by the stub, repeated cold extraction mkdir warnings, hidden-file cleanup and dangling-link cleanup remain ordinary red regressions. No healthy extraction, web routing or diagnostic-filtered observation is claimed.
-
-The production compatibility candidate and strict diagnostic/native evidence protocol are documented in [COMPATIBILITY.md](COMPATIBILITY.md). Scoped Foundation rebuild instructions and archive provenance are in [../BuildScripts/Foundation/README.md](../BuildScripts/Foundation/README.md).

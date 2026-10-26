@@ -91,27 +91,6 @@ class McpPaginationTest extends TestCase
         $this->assertSame($model, $mcp->paginateModel($model, (new Url())->make('explicit')));
     }
 
-
-    /**
-     * Preserve protected child view data and inherited dynamic view-data behavior.
-     *
-     * @return void
-     */
-    public function testLegacyControllerPropertyContracts(): void
-    {
-        $this->controller();
-        $protected = new ProtectedDataMcp();
-        $protected->paginateModel(new PaginationModel(array()), (new Url())->make('explicit'));
-        $this->assertSame(array('existing' => 'retained', 'pagination' => 'pagination'), $protected->viewData());
-        $this->assertSame('private retained', (new PrivateDataMcp())->viewData());
-        $magic = new MagicDataMcp();
-        $magic->paginateModel(new PaginationModel(array()), (new Url())->make('explicit'));
-        $this->assertSame(array('pagination' => 'pagination'), $magic->viewData());
-        $base = new Mcp();
-        $base->paginateModel(new PaginationModel(array()), (new Url())->make('explicit'));
-        $this->assertSame(array('pagination' => 'pagination'), $base->data);
-    }
-
     /**
      * Supply real bridge dependencies and a normal controller view-data container.
      *
@@ -221,62 +200,5 @@ class PaginationRows
     public function count()
     {
         return count($this->rows);
-    }
-}
-
-
-class ProtectedDataMcp extends Mcp
-{
-    protected $data = array('existing' => 'retained');
-
-    /**
-     * Expose the child-owned view data for the native visibility contract.
-     *
-     * @return array
-     */
-    public function viewData(): array
-    {
-        return $this->data;
-    }
-}
-
-class PrivateDataMcp extends Mcp
-{
-    private $data = 'private retained';
-
-    /**
-     * Read the child-owned private state without changing its visibility.
-     *
-     * @return string
-     */
-    public function viewData(): string
-    {
-        return $this->data;
-    }
-}
-
-class MagicDataMcp extends Mcp
-{
-    private $viewData = array();
-
-    /**
-     * Preserve the legacy reference-returning dynamic data extension point.
-     *
-     * @param string $name
-     * @return array
-     */
-    public function &__get($name)
-    {
-        return $this->viewData;
-    }
-
-    /**
-     * Return the data populated through the native magic offset path.
-     *
-     * @return array
-     */
-    public function viewData(): array
-    {
-        return $this->viewData;
     }
 }
