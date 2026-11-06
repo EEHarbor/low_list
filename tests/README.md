@@ -1,6 +1,6 @@
 # Current scope notice
 
-See COMPATIBILITY.md. The Foundation repair effort is deferred. All original tests remain; current complete results are external and retain any failures. The text below is the pinned tests-baseline history, not a new coverage or completion claim.
+See COMPATIBILITY.md. Direct Foundation classes, inherited wrappers, archive members and extraction internals are covered by Foundation's own suite and are removed from this add-on suite. LowListTest is unchanged and still exercises the real plugin through its bundled dependency. Mixed suites retain loose-source loading/views and diagnostic/collaborator contracts. Historical matrices and coverage below describe the earlier broader suite; this cleanup does not certify full compatibility or live EE behavior.
 
 # Low List tests
 

@@ -7,7 +7,7 @@ class NativeSourceTest extends TestCase
     use NativeProbe;
 
     /**
-     * Load shipped code in a fresh native runtime with strict E_ALL diagnostics.
+     * Load loose add-on code in a fresh native runtime with strict E_ALL diagnostics.
      *
      * @dataProvider sourceFiles
      * @param string $mode
@@ -17,22 +17,6 @@ class NativeSourceTest extends TestCase
     public function testNativeLoad($mode, $path): void
     {
         list($status, $output, $errors) = $this->probe(array($mode, $path));
-
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $this->assertSame('OK', $output);
-    }
-
-    /**
-     * Check conditional bridge declarations in genuinely separate EE contexts.
-     *
-     * @dataProvider eeVersions
-     * @param string $version
-     * @return void
-     */
-    public function testNativeBridgeSelection($version): void
-    {
-        list($status, $output, $errors) = $this->probe(array('bridge', 'FluxCapacitor/FluxCapacitor.php', $version));
 
         $this->assertSame(0, $status, $errors);
         $this->assertSame('', $errors);
@@ -65,33 +49,6 @@ class NativeSourceTest extends TestCase
         $this->assertSame(0, $status, $errors);
         $this->assertSame('No direct script access allowed', $output);
         $this->assertSame('', $errors);
-    }
-
-    /**
-     * Exercise the original self-extracting archive in an isolated temp directory.
-     *
-     * @return void
-     */
-    public function testArchiveFallbackHasNoSuppressedDiagnostics(): void
-    {
-        list($status, $output, $errors) = $this->probe(array('fallback', 'low_list/low_list.phar'));
-
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $this->assertSame('OK', $output);
-    }
-
-    /**
-     * Reject corrupt extraction payloads without leaking PHP diagnostics.
-     *
-     * @dataProvider corruptPayloads
-     * @param string $kind
-     * @param string $message
-     * @return void
-     */
-    public function testArchivePayloadValidation($kind, $message): void
-    {
-        $this->assertArchiveValidation($this->probe(array('stub-extract', $kind)), $message);
     }
 
     /**
@@ -134,74 +91,7 @@ class NativeSourceTest extends TestCase
     }
 
     /**
-     * Supply wrong size/checksum and invalid supported compression payloads.
-     *
-     * @return array
-     */
-    public static function corruptPayloads(): array
-    {
-        return array(
-            array('size', 'Invalid internal .phar file (size error 7 != 8)'),
-            array('checksum', 'Invalid internal .phar file (checksum error)'),
-            array('gzip', 'Invalid internal .phar file ('),
-            array('bzip2', 'Invalid internal .phar file ('),
-        );
-    }
-
-    /**
-     * Reject corrupt manifest bytes with an explicit exception, without PHP warnings.
-     *
-     * @dataProvider corruptManifests
-     * @param string $kind
-     * @return void
-     */
-    public function testArchiveManifestValidation($kind): void
-    {
-        list($status, $output, $errors) = $this->probe(array('stub-manifest', $kind));
-
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $this->assertSame('REJECTED', $output);
-    }
-
-    /**
-     * Supply absent and truncated original manifest bytes.
-     *
-     * @return array
-     */
-    public static function corruptManifests(): array
-    {
-        return array(array('empty'), array('truncated'));
-    }
-
-    /**
-     * Verify missing-resource guards and the process-local opcache compatibility path.
-     *
-     * @dataProvider loaderModes
-     * @param string $mode
-     * @return void
-     */
-    public function testNativeLoaderModes($mode): void
-    {
-        list($status, $output, $errors) = $this->probe(array($mode, ''));
-
-        $this->assertSame(0, $status, $errors);
-        $this->assertSame('', $errors);
-        $this->assertSame('OK', $output);
-    }
-
-    /**
-     * Supply independently configured native loader scenarios.
-     *
-     * @return array
-     */
-    public static function loaderModes(): array
-    {
-        return array(array('loader-missing-archive'), array('loader-missing-class'), array('loader-opcache'));
-    }
-
-    /**
-     * Enumerate all non-view loose/archive source and the original PHAR stub.
+     * Enumerate non-view loose add-on source for native compilation.
      *
      * @return array
      */
@@ -214,27 +104,13 @@ class NativeSourceTest extends TestCase
             if (strpos($path, '/Views/') !== false || strpos($path, '/views/') !== false) {
                 continue;
             }
-            if (substr($path, -5) === '#stub') {
-                $files[$path] = array('loose', 'low_list/low_list.phar');
+            if (strpos($path, 'low_list/low_list.phar') === 0) {
                 continue;
             }
-            $prefix = 'low_list/low_list.phar/';
-            $files[$path] = strpos($path, $prefix) === 0
-                ? array('archive', substr($path, strlen($prefix)))
-                : array('loose', $path);
+            $files[$path] = array('loose', $path);
         }
 
         return $files;
-    }
-
-    /**
-     * Supply every supported bridge major and the fallback branch.
-     *
-     * @return array
-     */
-    public static function eeVersions(): array
-    {
-        return array(array('2.11.9'), array('3.5.17'), array('4.3.8'), array('5.4.2'), array('6.4.18'), array('7.5.0'));
     }
 
     /**

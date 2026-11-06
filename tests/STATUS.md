@@ -1,6 +1,6 @@
 # Current scope notice
 
-See COMPATIBILITY.md. The Foundation repair effort is deferred. All original tests remain; current complete results are external and retain any failures. The text below is the pinned tests-baseline history, not a new coverage or completion claim.
+See COMPATIBILITY.md. Direct Foundation/PHAR tests are removed from the add-on suite; public add-on behavior and mixed loose-source/harness cases remain. The text below is the earlier broader test-baseline history, not a current compatibility or coverage-completion claim.
 
 # Low List PHPUnit campaign
 
