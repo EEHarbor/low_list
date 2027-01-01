@@ -71,7 +71,7 @@ class Low_list extends Pi
 
         // Create range if necessary
         if ($this->_params['range'] == 'yes' && count($items) == 2) {
-            $items = range($items[0], $items[1]);
+            $items = $this->_range($items[0], $items[1]);
         }
 
         // Shortcut to the names of the vars we're using
@@ -118,6 +118,39 @@ class Low_list extends Pi
     public function has_not()
     {
         return $this->_equate(false);
+    }
+
+    /**
+     * The values from one item to another, with the same answers on every PHP version
+     *
+     * PHP 8.3 changed range() for a letter with a number, and logs a message for
+     * an empty or longer text. Before, one number made the whole range numeric, an
+     * empty item counted as 0, and two texts used their first characters.
+     *
+     * @access     private
+     * @param      string
+     * @param      string
+     * @return     array
+     */
+    private function _range($from, $to)
+    {
+        if ($from === '' || $to === '') {
+            return range((int) $from, (int) $to);
+        }
+
+        if (! is_numeric($from) && ! is_numeric($to)) {
+            return array_map('chr', range(ord($from[0]), ord($to[0])));
+        }
+
+        $from = is_numeric($from) ? $from + 0 : (int) $from;
+        $to   = is_numeric($to) ? $to + 0 : (int) $to;
+
+        // Less than one step apart: nothing to list
+        if ($from != $to && abs($to - $from) < 1) {
+            return array();
+        }
+
+        return range($from, $to);
     }
 
     /**
